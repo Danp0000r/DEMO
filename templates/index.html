@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q PC Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --purple: #7c3aed;
+    --purple-light: #9f5cf7;
+    --purple-bright: #a855f7;
+    --purple-neon: #c084fc;
+    --dark: #0a0a0f;  
+    --dark2: #0f0f1a;
+    --dark3: #12121f;
+    --card: #111120;
+    --card2: #16162a;
+    --border: #2a2a4a;
+    --border2: #3a1a6a;
+    --text: #ffffff;
+    --text2: #b0b0c8;
+    --text3: #7070a0;
+    --cyan: #06b6d4;
+    --green: #10b981;
+    --yellow: #f59e0b;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Barlow', sans-serif; background: var(--dark); color: var(--text); overflow-x: hidden; }
+
+  /* TOP BAR */
+  .topbar {
+    background: #0d0d1a;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 40px; font-size: 12px; color: var(--text2);
+    position: relative; z-index: 200;
+  }
+  .topbar-social { display: flex; gap: 14px; align-items: center; }
+  .topbar-social svg { width: 16px; height: 16px; fill: var(--text2); cursor: pointer; transition: fill 0.2s; }
+  .topbar-social svg:hover { fill: var(--purple-neon); }
+  .topbar-center { font-size: 12px; color: var(--text2); letter-spacing: 0.5px; }
+  .topbar-right { display: flex; gap: 20px; }
+  .topbar-right a { color: var(--text2); text-decoration: none; font-size: 12px; }
+  .topbar-right a:hover { color: var(--purple-neon); }
+
+  /* NAVBAR */
+  .navbar {
+    background: rgba(10,10,20,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 40px; height: 64px; position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-icon {
+    width: 36px; height: 36px; background: var(--purple); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 20px; color: white;
+  }
+  .logo-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 2px; color: white; }
+  .nav-links { display: flex; gap: 4px; align-items: center; }
+  .nav-links a {
+    color: var(--text2); text-decoration: none; font-size: 13px; font-weight: 600;
+    padding: 8px 14px; border-radius: 4px; letter-spacing: 0.5px; transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover { color: white; }
+  .nav-links a.active { background: var(--purple); color: white; }
+  .nav-links .has-arrow::after { content: ' ▾'; font-size: 10px; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-icon { width: 20px; height: 20px; color: var(--text2); cursor: pointer; transition: color 0.2s; }
+  .nav-icon:hover { color: white; }
+  .cart-btn {
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px;
+    font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; background: transparent;
+    transition: all 0.2s;
+  }
+  .cart-btn:hover { border-color: var(--purple); color: white; }
+
+  /* HERO — 100VH */
+  .hero {
+    position: relative;
+    width: 100vw;
+    height: calc(100vh - 88px);
+    min-height: 600px;
+    display: flex; align-items: center;
+    overflow: hidden;
+    background:
+      linear-gradient(to right, rgba(5,5,15,0.95) 30%, rgba(5,5,15,0.6) 55%, rgba(5,5,15,0.1) 100%),
+      url("{{ url_for('static', filename='images/hero image.png') }}") center/cover no-repeat;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 120px; z-index: 1;
+    background: linear-gradient(to bottom, transparent, var(--dark));
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 80px;
+    max-width: 680px;
+    animation: heroFadeUp 0.8s ease both;
+  }
+  @keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,58,237,0.15); border: 1px solid rgba(192,132,252,0.25);
+    border-radius: 20px; padding: 5px 14px; margin-bottom: 24px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--purple-neon);
+  }
+  .hero-eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple-neon); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+  .hero h1 {
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900; line-height: 0.92;
+    font-size: clamp(64px, 8vw, 96px); text-transform: uppercase; letter-spacing: -2px; margin-bottom: 20px;
+  }
+  .hero h1 .line1, .hero h1 .line2 { display: block; color: white; }
+  .hero h1 .line3 { display: block; color: var(--purple-neon); }
+  .hero-desc { color: var(--text2); font-size: 16px; margin-bottom: 36px; line-height: 1.7; max-width: 420px; }
+  .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 48px; }
+  .btn-primary {
+    background: var(--purple); color: white; border: none; padding: 14px 28px;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: 1px; text-transform: uppercase; border-radius: 4px; cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    box-shadow: 0 0 24px rgba(124,58,237,0.4);
+  }
+  .btn-primary:hover { background: var(--purple-light); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: white; border: 1px solid rgba(255,255,255,0.25);
+    padding: 14px 28px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+    font-size: 15px; letter-spacing: 1px; text-transform: uppercase; border-radius: 4px;
+    cursor: pointer; transition: border-color 0.2s, transform 0.15s;
+  }
+  .btn-outline:hover { border-color: white; transform: translateY(-2px); }
+  .hero-stats { display: flex; gap: 40px; }
+  .hero-stat-num {
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 32px; color: white; line-height: 1;
+  }
+  .hero-stat-num span { color: var(--purple-neon); }
+  .hero-stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+  .hero-scroll {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--text3); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+  .hero-scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--purple-neon), transparent); }
+
+  /* TRUST BAR */
+  .trust-bar {
+    background: #0d0d1a; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: center; gap: 0;
+  }
+  .trust-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 32px; border-right: 1px solid var(--border);
+  }
+  .trust-item:last-child { border-right: none; }
+  .trust-icon { width: 28px; height: 28px; color: var(--purple-neon); flex-shrink: 0; }
+  .trust-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .trust-sub { font-size: 11px; color: var(--text3); }
+
+  /* CATEGORY GRID */
+  .categories { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 1px solid var(--border); }
+  .cat-card {
+    background: var(--card); border-right: 1px solid var(--border);
+    padding: 24px; cursor: pointer; transition: background 0.2s; position: relative; overflow: hidden;
+  }
+  .cat-card:last-child { border-right: none; }
+  .cat-card:hover { background: var(--card2); }
+  .cat-card:hover .cat-icon-wrap { border-color: var(--purple); background: rgba(124,58,237,0.1); }
+  .cat-card:hover .cat-icon-wrap svg { color: var(--purple-neon); }
+  .cat-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; line-height: 1.2; }
+  .cat-sub { font-size: 11px; color: var(--text3); margin-bottom: 18px; line-height: 1.4; }
+  .cat-arrow { color: var(--purple-neon); font-size: 18px; margin-bottom: 20px; display: block; }
+  .cat-icon-wrap {
+    width: 100%; height: 100px; border-radius: 6px;
+    background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s;
+  }
+  .cat-icon-wrap svg { width: 52px; height: 52px; color: var(--text3); transition: color 0.25s; }
+
+  /* SECTION HEADERS */
+  .section { padding: 60px 40px; }
+  .section-header { text-align: center; margin-bottom: 40px; }
+  .section-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 36px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .section-sub { color: var(--text3); font-size: 14px; }
+
+  /* PC BUILDS */
+  .builds-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .build-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+  }
+  .build-card:hover { transform: translateY(-4px); border-color: var(--purple); }
+  .build-badge {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    padding: 3px 10px; border-radius: 3px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-bestseller { background: var(--purple); color: white; }
+  .badge-value { background: var(--cyan); color: #0a0a0f; }
+  .badge-highend { background: #e11d48; color: white; }
+  .badge-ultimate { background: #f59e0b; color: #0a0a0f; }
+  .build-img-wrap {
+    width: 100%; height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .build-img-wrap::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(124,58,237,0.12) 0%, transparent 70%);
+  }
+  .build-card:nth-child(1) .build-img-wrap { background: linear-gradient(145deg, #0a0a1a, #12102a); }
+  .build-card:nth-child(2) .build-img-wrap { background: linear-gradient(145deg, #0a1015, #0f1f2a); }
+  .build-card:nth-child(3) .build-img-wrap { background: linear-gradient(145deg, #150a1a, #200a20); }
+  .build-card:nth-child(4) .build-img-wrap { background: linear-gradient(145deg, #15100a, #25180a); }
+  .build-pc-svg { width: 130px; height: 170px; position: relative; z-index: 1; transition: filter 0.3s; }
+  .build-card:hover .build-pc-svg { filter: drop-shadow(0 0 18px rgba(192,132,252,0.4)); }
+  .build-info { padding: 16px; }
+  .build-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px; text-transform: uppercase; margin-bottom: 2px; }
+  .build-tagline { font-size: 12px; color: var(--text3); margin-bottom: 12px; }
+  .build-specs { list-style: none; margin-bottom: 16px; }
+  .build-specs li { font-size: 12px; color: var(--text2); padding: 2px 0; display: flex; align-items: center; gap: 6px; }
+  .build-specs li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--purple-neon); flex-shrink: 0; }
+  .build-price { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 28px; color: white; margin-bottom: 14px; }
+  .btn-view {
+    width: 100%; background: transparent; border: 1px solid var(--border);
+    color: var(--text2); padding: 10px; font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+    border-radius: 4px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-view:hover { background: var(--purple); border-color: var(--purple); color: white; }
+  .view-all-wrap { text-align: center; margin-top: 32px; }
+  .btn-view-all {
+    background: transparent; border: 1px solid var(--border); color: var(--text2);
+    padding: 12px 40px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+    font-size: 14px; letter-spacing: 1px; text-transform: uppercase; border-radius: 4px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-view-all:hover { border-color: var(--purple); color: white; }
+
+  /* BYO SECTION */
+  .byo-section {
+    margin: 0 40px 60px;
+    background: linear-gradient(135deg, #0f0520 0%, #1a0a35 50%, #0a0a1f 100%);
+    border: 1px solid var(--border2); border-radius: 8px; padding: 40px;
+    display: flex; align-items: center; gap: 40px; position: relative; overflow: hidden;
+  }
+  .byo-section::before {
+    content: ''; position: absolute; top: -50%; left: -10%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .byo-content { flex: 1; position: relative; z-index: 1; }
+  .byo-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 42px; text-transform: uppercase; line-height: 1; margin-bottom: 4px; }
+  .byo-sub { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 12px; }
+  .byo-desc { font-size: 14px; color: var(--text2); margin-bottom: 24px; line-height: 1.6; }
+  .byo-steps { display: flex; gap: 16px; flex: 1.2; position: relative; z-index: 1; align-items: center; }
+  .byo-step { text-align: center; flex: 1; }
+  .byo-step-icon {
+    width: 64px; height: 64px; border-radius: 12px;
+    border: 1px solid rgba(168,85,247,0.4); margin: 0 auto 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(124,58,237,0.1); transition: all 0.2s;
+  }
+  .byo-step:hover .byo-step-icon { background: rgba(124,58,237,0.2); border-color: var(--purple-neon); }
+  .byo-step-icon svg { width: 28px; height: 28px; color: var(--purple-neon); }
+  .byo-step-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .byo-step-sub { font-size: 11px; color: var(--text3); }
+  .byo-divider { color: var(--border2); font-size: 22px; display: flex; align-items: center; }
+
+  /* PERIPHERALS */
+  .peripherals-section { padding: 0 40px 60px; }
+  .peri-header { text-align: center; margin-bottom: 40px; }
+  .peri-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 36px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .peri-title span { color: var(--purple-neon); }
+  .peri-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .peri-card {
+    background: var(--card); border-right: 1px solid var(--border);
+    padding: 20px; cursor: pointer; transition: background 0.25s; position: relative;
+  }
+  .peri-card:last-child { border-right: none; }
+  .peri-card:hover { background: var(--card2); }
+  .peri-card:hover .peri-icon-bg { border-color: var(--purple); background: rgba(124,58,237,0.1); }
+  .peri-card:hover .peri-icon-bg svg { color: var(--purple-neon); }
+  .peri-new-badge {
+    position: absolute; top: 12px; right: 12px; background: var(--green);
+    color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .peri-icon-bg {
+    width: 100%; height: 120px; border-radius: 8px;
+    background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+    transition: all 0.25s;
+  }
+  .peri-icon-bg svg { width: 52px; height: 52px; color: var(--text3); transition: color 0.25s; }
+  .peri-name { font-size: 13px; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
+  .peri-price { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px; margin-bottom: 8px; }
+  .peri-colors { display: flex; gap: 4px; }
+  .color-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); }
+
+  /* FOOTER */
+  .footer-trust {
+    background: #0a0a14; border-top: 1px solid var(--border);
+    display: flex; justify-content: center; gap: 0;
+  }
+  .footer-trust .trust-item { flex: 1; justify-content: center; }
+
+  /* Slider */
+  .slider-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.6);
+    border: 1px solid var(--border); color: white; font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; z-index: 5; transition: background 0.2s;
+  }
+  .slider-btn:hover { background: var(--purple); border-color: var(--purple); }
+  .slider-btn.prev { left: -18px; }
+  .slider-btn.next { right: -18px; }
+
+  svg { display: inline-block; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-social">
+    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+  </div>
+  <div class="topbar-center">Welcome to Q PC Builder</div>
+  <div class="topbar-right">
+    <a href="#">FAQs</a>
+    <a href="#">Contact Us</a>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="#" class="logo">
+    <div class="logo-icon">Q</div>
+    <div class="logo-text">PC BUILDER</div>
+  </a>
+  <div class="nav-links">
+    <a href="#" class="active">HOME</a>
+    <a href="{{ url_for('build') }}">BUILD YOUR OWN</a>
+    <a href="{{ url_for('components') }}">Components</a>
+    <a href="#">ACCESSORIES</a>
+    <a href="#">DEALS</a>
+  </div>
+  <div class="nav-right">
+    {% if session.get('user') %}
+    <div class="user-menu">
+      {{ session.get('user') }}
+      <div class="dropdown">
+        <a href="{{ url_for('logout') }}">Logout</a>
+      </div>
+    </div>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="user-icon">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+    {% endif %}
+    <button class="cart-btn">₱0.00</button>
+  </div>
+</nav>
+
+<!-- HERO — FULL VIEWPORT -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-dot"></div>
+      Philippines' #1 Custom PC Shop
+    </div>
+    <h1>
+      <span class="line1">BUILD IT.</span>
+      <span class="line2">YOUR WAY.</span>
+      <span class="line3">NO LIMITS.</span>
+    </h1>
+    <p class="hero-desc">Custom PCs. Expert builds.<br>Premium parts. Built for victory.</p>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">500<span>+</span></div>
+        <div class="hero-stat-label">Builds Completed</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">3<span>yr</span></div>
+        <div class="hero-stat-label">Warranty</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">4.9<span>★</span></div>
+        <div class="hero-stat-label">Customer Rating</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    SCROLL
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div><div class="trust-label">Expert Support</div><div class="trust-sub">We're here to help</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div><div class="trust-label">Warranty</div><div class="trust-sub">Up to 3 Years</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    <div><div class="trust-label">Secure Payment</div><div class="trust-sub">100% Safe Checkout</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    <div><div class="trust-label">Fast Shipping</div><div class="trust-sub">Nationwide Delivery</div></div>
+  </div>
+</div>
+
+<!-- CATEGORY GRID -->
+<div class="categories">
+  <div class="cat-card">
+    <div class="cat-title">RECOMMENDED<br>PC BUILDS</div>
+    <div class="cat-sub">Curated builds for every budget</div>
+    <div class="cat-arrow">→</div>
+    <div class="cat-icon-wrap">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="14" y="8" width="36" height="48" rx="3"/>
+        <rect x="20" y="14" width="24" height="14" rx="1.5"/>
+        <circle cx="32" cy="40" r="5"/>
+        <circle cx="32" cy="40" r="2"/>
+        <line x1="22" y1="33" x2="25" y2="33"/>
+        <line x1="22" y1="36" x2="25" y2="36"/>
+        <rect x="26" y="52" width="4" height="3" rx="0.5"/>
+        <rect x="34" y="52" width="4" height="3" rx="0.5"/>
+      </svg>
+    </div>
+  </div>
+  <div class="cat-card">
+    <div class="cat-title">BUILD<br>YOUR OWN</div>
+    <div class="cat-sub">Create your dream PC from scratch</div>
+    <div class="cat-arrow">→</div>
+    <div class="cat-icon-wrap">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="20" y="20" width="24" height="24" rx="2"/>
+        <rect x="26" y="26" width="12" height="12" rx="1"/>
+        <line x1="26" y1="20" x2="26" y2="16"/><line x1="32" y1="20" x2="32" y2="16"/><line x1="38" y1="20" x2="38" y2="16"/>
+        <line x1="26" y1="44" x2="26" y2="48"/><line x1="32" y1="44" x2="32" y2="48"/><line x1="38" y1="44" x2="38" y2="48"/>
+        <line x1="20" y1="26" x2="16" y2="26"/><line x1="20" y1="32" x2="16" y2="32"/><line x1="20" y1="38" x2="16" y2="38"/>
+        <line x1="44" y1="26" x2="48" y2="26"/><line x1="44" y1="32" x2="48" y2="32"/><line x1="44" y1="38" x2="48" y2="38"/>
+      </svg>
+    </div>
+  </div>
+  <div class="cat-card">
+    <div class="cat-title">COMPONENTS</div>
+    <div class="cat-sub">CPUs, GPUs, RAM, Storage & more</div>
+    <div class="cat-arrow">→</div>
+    <div class="cat-icon-wrap">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="20" width="48" height="24" rx="3"/>
+        <rect x="16" y="26" width="14" height="12" rx="1.5"/>
+        <circle cx="40" cy="32" r="5"/>
+        <circle cx="40" cy="32" r="2"/>
+        <line x1="18" y1="44" x2="18" y2="48"/><line x1="24" y1="44" x2="24" y2="48"/>
+        <line x1="30" y1="44" x2="30" y2="48"/><line x1="36" y1="44" x2="36" y2="48"/>
+        <line x1="42" y1="44" x2="42" y2="48"/><line x1="48" y1="44" x2="48" y2="48"/>
+        <line x1="8" y1="28" x2="4" y2="28"/><line x1="8" y1="36" x2="4" y2="36"/>
+      </svg>
+    </div>
+  </div>
+  <div class="cat-card">
+    <div class="cat-title">PERIPHERALS</div>
+    <div class="cat-sub">Mice, Keyboards, Headsets & more</div>
+    <div class="cat-arrow">→</div>
+    <div class="cat-icon-wrap">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 14 C22 14 20 28 20 36 C20 44 25.4 50 32 50 C38.6 50 44 44 44 36 C44 28 42 14 42 14 Z"/>
+        <line x1="32" y1="14" x2="32" y2="30"/>
+        <circle cx="32" cy="23" r="2.5"/>
+        <line x1="20" y1="30" x2="44" y2="30"/>
+      </svg>
+    </div>
+  </div>
+  <div class="cat-card">
+    <div class="cat-title">ACCESSORIES</div>
+    <div class="cat-sub">Cables, Cooling, Extras & more</div>
+    <div class="cat-arrow">→</div>
+    <div class="cat-icon-wrap">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="32" cy="32" r="20"/>
+        <circle cx="32" cy="32" r="5"/>
+        <path d="M32 27 C32 27 28 20 22 18 C18 17 16 20 18 24 C20 27 27 28 32 27Z"/>
+        <path d="M37 32 C37 32 44 28 46 22 C47 18 44 16 40 18 C37 20 36 27 37 32Z"/>
+        <path d="M32 37 C32 37 36 44 42 46 C46 47 48 44 46 40 C44 37 37 36 32 37Z"/>
+        <path d="M27 32 C27 32 20 36 18 42 C17 46 20 48 24 46 C27 44 28 37 27 32Z"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- RECOMMENDED PC BUILDS -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-title">RECOMMENDED PC BUILDS</div>
+    <div class="section-sub">Carefully crafted. Performance tested. Ready to win.</div>
+  </div>
+  <div class="builds-grid">
+    {% for build in builds %}
+    <div class="build-card">
+      <div class="build-badge badge-bestseller">RECOMMENDED</div>
+      <div class="build-img-wrap">
+        <img src="{{ url_for('static', filename=build.image) }}" alt="{{ build.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+      </div>
+      <div class="build-info">
+        <div class="build-name">{{ build.name }}</div>
+        <div class="build-tagline">Recommended Build</div>
+        <ul class="build-specs">
+          <li>{{ build.cpu.name }}</li>
+          <li>{{ build.gpu.name }}</li>
+          <li>{{ build.ram.name }}</li>
+          <li>{{ build.case.name }}</li>
+        </ul>
+        <div class="build-price">₱{{ build.get_total_price() }}</div>
+        <button class="btn-view">VIEW BUILD</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- BUILD YOUR OWN SECTION -->
+<div class="byo-section">
+  <div class="byo-content">
+    <div class="byo-title">BUILD YOUR OWN</div>
+    <div class="byo-sub">TOTAL CONTROL. ZERO COMPROMISE.</div>
+    <div class="byo-desc">Choose every component. Match your style.<br>Make it yours.</div>
+    <button class="btn-primary" onclick="{% if session.get('user') %}window.location.href='{{ url_for('build') }}?new=1'{% else %}window.location.href='{{ url_for('login') }}'{% endif %}">START BUILDING</button>
+  </div>
+  <div class="byo-steps">
+    <div class="byo-step">
+      <div class="byo-step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="7" y="7" width="10" height="10" rx="1"/>
+          <line x1="9" y1="7" x2="9" y2="4"/><line x1="12" y1="7" x2="12" y2="4"/><line x1="15" y1="7" x2="15" y2="4"/>
+          <line x1="9" y1="17" x2="9" y2="20"/><line x1="12" y1="17" x2="12" y2="20"/><line x1="15" y1="17" x2="15" y2="20"/>
+          <line x1="7" y1="9" x2="4" y2="9"/><line x1="7" y1="12" x2="4" y2="12"/><line x1="7" y1="15" x2="4" y2="15"/>
+          <line x1="17" y1="9" x2="20" y2="9"/><line x1="17" y1="12" x2="20" y2="12"/><line x1="17" y1="15" x2="20" y2="15"/>
+        </svg>
+      </div>
+      <div class="byo-step-label">CHOOSE</div>
+      <div class="byo-step-sub">Select your parts</div>
+    </div>
+    <div class="byo-divider">›</div>
+    <div class="byo-step">
+      <div class="byo-step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="18" x2="20" y2="18"/>
+          <circle cx="8" cy="6" r="2.5" fill="rgba(192,132,252,0.3)"/>
+          <circle cx="16" cy="12" r="2.5" fill="rgba(192,132,252,0.3)"/>
+          <circle cx="10" cy="18" r="2.5" fill="rgba(192,132,252,0.3)"/>
+        </svg>
+      </div>
+      <div class="byo-step-label">CUSTOMIZE</div>
+      <div class="byo-step-sub">Make it perfect</div>
+    </div>
+    <div class="byo-divider">›</div>
+    <div class="byo-step">
+      <div class="byo-step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3L3 7l9 4 9-4-9-4z"/>
+          <path d="M3 12l9 4 9-4"/>
+          <path d="M3 17l9 4 9-4"/>
+        </svg>
+      </div>
+      <div class="byo-step-label">COMPARE</div>
+      <div class="byo-step-sub">Check compatibility</div>
+    </div>
+    <div class="byo-divider">›</div>
+    <div class="byo-step">
+      <div class="byo-step-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+          <line x1="12" y1="2" x2="12" y2="12"/>
+        </svg>
+      </div>
+      <div class="byo-step-label">BUILD</div>
+      <div class="byo-step-sub">Make it real</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOP GEAR / PERIPHERALS -->
+<div class="peripherals-section">
+  <div class="peri-header">
+    <div class="peri-title">TOP GEAR. <span>BETTER GAME.</span></div>
+    <div class="section-sub">Premium peripherals for peak performance.</div>
+  </div>
+  <div style="position:relative;">
+    <button class="slider-btn prev">‹</button>
+    <div class="peri-grid">
+
+      <div class="peri-card">
+        <div class="peri-new-badge">New!</div>
+        <div class="peri-icon-bg">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M24 16 C24 16 22 30 22 38 C22 46 26.7 52 32 52 C37.3 52 42 46 42 38 C42 30 40 16 40 16 Z"/>
+            <line x1="32" y1="16" x2="32" y2="32"/>
+            <line x1="22" y1="32" x2="42" y2="32"/>
+            <circle cx="32" cy="24" r="3" fill="rgba(192,132,252,0.2)" stroke="currentColor" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="peri-name">Logitech G Pro X Superlight 2</div>
+        <div class="peri-price">₱6,990</div>
+        <div class="peri-colors">
+          <div class="color-dot" style="background:#f0f0f0;"></div>
+          <div class="color-dot" style="background:#888;"></div>
+          <div class="color-dot" style="background:#333;"></div>
+        </div>
+      </div>
+
+      <div class="peri-card">
+        <div class="peri-icon-bg">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="22" width="48" height="26" rx="4"/>
+            <rect x="13" y="27" width="5" height="5" rx="1"/><rect x="20" y="27" width="5" height="5" rx="1"/>
+            <rect x="27" y="27" width="5" height="5" rx="1"/><rect x="34" y="27" width="5" height="5" rx="1"/>
+            <rect x="41" y="27" width="5" height="5" rx="1"/>
+            <rect x="13" y="35" width="5" height="5" rx="1"/><rect x="20" y="35" width="5" height="5" rx="1"/>
+            <rect x="27" y="35" width="5" height="5" rx="1"/><rect x="34" y="35" width="5" height="5" rx="1"/>
+            <rect x="41" y="35" width="5" height="5" rx="1"/>
+            <rect x="18" y="43" width="28" height="4" rx="2"/>
+          </svg>
+        </div>
+        <div class="peri-name">Razer Huntsman V3 TKL</div>
+        <div class="peri-price">₱8,490</div>
+        <div class="peri-colors">
+          <div class="color-dot" style="background:#222;"></div>
+          <div class="color-dot" style="background:#555;"></div>
+          <div class="color-dot" style="background:#888;"></div>
+        </div>
+      </div>
+
+      <div class="peri-card">
+        <div class="peri-icon-bg">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 36 C16 24 23 14 32 14 C41 14 48 24 48 36"/>
+            <rect x="10" y="34" width="10" height="14" rx="5"/>
+            <rect x="44" y="34" width="10" height="14" rx="5"/>
+            <path d="M20 46 C20 50 24 53 28 53 L36 53"/>
+            <line x1="33" y1="53" x2="38" y2="53"/>
+          </svg>
+        </div>
+        <div class="peri-name">SteelSeries Arctis Nova Pro</div>
+        <div class="peri-price">₱10,990</div>
+        <div class="peri-colors">
+          <div class="color-dot" style="background:#333;"></div>
+          <div class="color-dot" style="background:#fff;"></div>
+        </div>
+      </div>
+
+      <div class="peri-card">
+        <div class="peri-icon-bg">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M24 14 C24 14 21 28 21 37 C21 46 26 53 32 53 C38 53 43 46 43 37 C43 28 40 14 40 14 Z"/>
+            <line x1="32" y1="14" x2="32" y2="31"/>
+            <line x1="21" y1="31" x2="43" y2="31"/>
+            <circle cx="32" cy="23" r="2.5" fill="rgba(192,132,252,0.2)" stroke="currentColor" stroke-width="1"/>
+            <circle cx="27" cy="40" r="2"/><circle cx="32" cy="40" r="2"/><circle cx="37" cy="40" r="2"/>
+            <circle cx="29.5" cy="45" r="2"/><circle cx="34.5" cy="45" r="2"/>
+          </svg>
+        </div>
+        <div class="peri-name">Glorious Model D 2 Pro</div>
+        <div class="peri-price">₱3,490</div>
+        <div class="peri-colors">
+          <div class="color-dot" style="background:#222;"></div>
+          <div class="color-dot" style="background:#888;"></div>
+          <div class="color-dot" style="background:#ddd;"></div>
+        </div>
+      </div>
+
+      <div class="peri-card">
+        <div class="peri-icon-bg">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="18" width="48" height="30" rx="5"/>
+            <rect x="13" y="24" width="5" height="5" rx="1" fill="rgba(239,68,68,0.25)"/>
+            <rect x="20" y="24" width="5" height="5" rx="1" fill="rgba(245,158,11,0.25)"/>
+            <rect x="27" y="24" width="5" height="5" rx="1" fill="rgba(34,197,94,0.25)"/>
+            <rect x="34" y="24" width="5" height="5" rx="1" fill="rgba(59,130,246,0.25)"/>
+            <rect x="41" y="24" width="5" height="5" rx="1" fill="rgba(168,85,247,0.25)"/>
+            <rect x="13" y="32" width="5" height="5" rx="1" fill="rgba(239,68,68,0.2)"/>
+            <rect x="20" y="32" width="5" height="5" rx="1" fill="rgba(245,158,11,0.2)"/>
+            <rect x="27" y="32" width="5" height="5" rx="1" fill="rgba(34,197,94,0.2)"/>
+            <rect x="34" y="32" width="5" height="5" rx="1" fill="rgba(59,130,246,0.2)"/>
+            <rect x="41" y="32" width="5" height="5" rx="1" fill="rgba(168,85,247,0.2)"/>
+            <rect x="17" y="40" width="30" height="4" rx="2" fill="rgba(192,132,252,0.15)"/>
+          </svg>
+        </div>
+        <div class="peri-name">Keychron K2 Wireless</div>
+        <div class="peri-price">₱4,990</div>
+        <div class="peri-colors">
+          <div class="color-dot" style="background:#c8902a;"></div>
+          <div class="color-dot" style="background:#888;"></div>
+          <div class="color-dot" style="background:#222;"></div>
+        </div>
+      </div>
+
+    </div>
+    <button class="slider-btn next">›</button>
+  </div>
+  <div class="view-all-wrap" style="margin-top:32px;">
+    <button class="btn-view-all">VIEW ALL ACCESSORIES</button>
+  </div>
+</div>
+
+
+
+<!-- FOOTER TRUST BAR -->
+<div class="footer-trust">
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div><div class="trust-label">Expert Support</div><div class="trust-sub">We're here to help</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div><div class="trust-label">Quality Parts</div><div class="trust-sub">Top brands only</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div><div class="trust-label">Warranty</div><div class="trust-sub">Up to 3 Years</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    <div><div class="trust-label">Secure Payment</div><div class="trust-sub">100% Safe Checkout</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    <div><div class="trust-label">Fast Shipping</div><div class="trust-sub">Nationwide Delivery</div></div>
+  </div>
+</div>
+
+<script>
+// Advanced Smooth Scroll
+const scrollConfig = {
+  stepSize: 220,        // px
+  animationTime: 400,   // ms
+  accelerationMax: 3,   // x multiplier
+  accelerationDelta: 50 // ms between events
+};
+
+let lastScrollTime = 0;
+let scrollAnimationId = null;
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function smoothScroll(delta) {
+  const now = Date.now();
+  const timeSinceLastScroll = now - lastScrollTime;
+  let acceleration = 1;
+
+  if (timeSinceLastScroll < scrollConfig.accelerationDelta) {
+    acceleration = Math.min(
+      scrollConfig.accelerationMax,
+      1 + (scrollConfig.accelerationMax - 1) * (1 - timeSinceLastScroll / scrollConfig.accelerationDelta)
+    );
+  }
+
+  const stepSize = scrollConfig.stepSize * Math.sign(delta) * acceleration;
+  const animationDuration = scrollConfig.animationTime;
+  const startTime = now;
+  const startScroll = document.scrollingElement ? document.scrollingElement.scrollTop : window.scrollY;
+
+  function animate() {
+    const elapsed = Date.now() - startTime;
+    const progress = Math.min(elapsed / animationDuration, 1);
+    const easeProgress = easeOutCubic(progress);
+    const newScroll = startScroll + stepSize * easeProgress;
+
+    window.scrollTo(0, newScroll);
+
+    if (progress < 1) {
+      scrollAnimationId = requestAnimationFrame(animate);
+    }
+  }
+
+  if (scrollAnimationId) {
+    cancelAnimationFrame(scrollAnimationId);
+  }
+
+  scrollAnimationId = requestAnimationFrame(animate);
+  lastScrollTime = now;
+}
+
+document.addEventListener('wheel', function(e) {
+  if (Math.abs(e.deltaY) > 10) {
+    e.preventDefault();
+    smoothScroll(e.deltaY);
+  }
+}, { passive: false });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+[
+    {
+        "username": null,
+        "password": null,
+        "builds": []
+    },
+    {
+        "username": "lol",
+        "password": "lol",
+        "builds": []
+    },
+    {
+        "username": "andrew",
+        "password": "masterbaiter6000",
+        "builds": []
+    },
+    {
+        "username": "tangina mo",
+        "password": "ulol",
+        "builds": []
+    },
+    {
+        "username": "test_user_auto",
+        "password": "password123",
+        "builds": [
+            {
+                "cpu": "Ryzen 5 5600",
+                "gpu": "GTX 1660 Super",
+                "ram": "16GB DDR4 3200MHz",
+                "motherboard": "MSI B450 Tomahawk Max II",
+                "storage": "500GB SATA SSD",
+                "psu": "550W 80+ Bronze PSU",
+                "case": "Tecware Nexus Air M2",
+                "cooling": "Stock Cooler",
+                "price": 34128,
+                "id": "5d05be38-ea0f-4ac2-97c6-e73783f5e882"
+            }
+        ]
+    },
+    {
+        "username": "rawr",
+        "password": "rawr",
+        "builds": []
+    }
+]

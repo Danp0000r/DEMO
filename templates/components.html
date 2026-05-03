@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Components — Q PC Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────
+   BASE RESET + CSS VARIABLES (same as home)
+───────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --purple:      #7c3aed;
+  --purple-light:#9f5cf7;
+  --purple-neon: #c084fc;
+  --dark:        #0a0a0f;
+  --dark2:       #0f0f1a;
+  --card:        #111120;
+  --card2:       #16162a;
+  --border:      #2a2a4a;
+  --border2:     #3a1a6a;
+  --text:        #ffffff;
+  --text2:       #b0b0c8;
+  --text3:       #7070a0;
+  --cyan:        #06b6d4;
+  --green:       #10b981;
+  --yellow:      #f59e0b;
+  --red:         #e11d48;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Barlow', sans-serif; background: var(--dark); color: var(--text); overflow-x: hidden; }
+svg  { display: inline-block; }
+a    { text-decoration: none; }
+
+/* ─────────────────────────────────────────
+   TOP BAR  (identical to home)
+───────────────────────────────────────── */
+.topbar {
+  background: #0d0d1a; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 40px; font-size: 12px; color: var(--text2); z-index: 200; position: relative;
+}
+.topbar-social { display: flex; gap: 14px; align-items: center; }
+.topbar-social svg { width: 16px; height: 16px; fill: var(--text2); cursor: pointer; transition: fill .2s; }
+.topbar-social svg:hover { fill: var(--purple-neon); }
+.topbar-center  { font-size: 12px; color: var(--text2); letter-spacing: .5px; }
+.topbar-right   { display: flex; gap: 20px; }
+.topbar-right a { color: var(--text2); text-decoration: none; font-size: 12px; }
+.topbar-right a:hover { color: var(--purple-neon); }
+
+/* ─────────────────────────────────────────
+   NAVBAR  (identical to home)
+───────────────────────────────────────── */
+.navbar {
+  background: rgba(10,10,20,.9); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 40px; height: 64px; position: sticky; top: 0; z-index: 100;
+}
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-icon {
+  width: 36px; height: 36px; background: var(--purple); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 20px; color: white;
+}
+.logo-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 2px; color: white; }
+.nav-links { display: flex; gap: 4px; align-items: center; }
+.nav-links a {
+  color: var(--text2); text-decoration: none; font-size: 13px; font-weight: 600;
+  padding: 8px 14px; border-radius: 4px; letter-spacing: .5px; transition: all .2s; text-transform: uppercase;
+}
+.nav-links a:hover { color: white; }
+.nav-links a.active { background: var(--purple); color: white; }
+.nav-links .has-arrow::after { content: ' ▾'; font-size: 10px; }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-icon { width: 20px; height: 20px; color: var(--text2); cursor: pointer; transition: color .2s; }
+.nav-icon:hover { color: white; }
+.cart-btn {
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px;
+  font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; background: transparent; transition: all .2s;
+}
+.cart-btn:hover { border-color: var(--purple); color: white; }
+
+/* ─────────────────────────────────────────
+   COMPONENTS PAGE — UNIQUE LAYOUT
+   Left sidebar filter  |  Right content area
+───────────────────────────────────────── */
+
+/* Page header — horizontal banner strip (NOT a hero) */
+.comp-banner {
+  background: linear-gradient(90deg, #0d0520 0%, #160830 50%, #0a0a1f 100%);
+  border-bottom: 1px solid var(--border2);
+  padding: 28px 40px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.comp-banner-left { display: flex; align-items: center; gap: 20px; }
+.comp-banner-icon {
+  width: 52px; height: 52px; background: rgba(124,58,237,.2);
+  border: 1px solid rgba(192,132,252,.3); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.comp-banner-icon svg { width: 28px; height: 28px; color: var(--purple-neon); }
+.comp-banner-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 32px; text-transform: uppercase; letter-spacing: 1px; line-height: 1;
+}
+.comp-banner-title span { color: var(--purple-neon); }
+.comp-banner-sub  { font-size: 13px; color: var(--text3); margin-top: 4px; }
+.comp-banner-stats { display: flex; gap: 32px; }
+.comp-stat-num {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 26px; color: white; line-height: 1;
+}
+.comp-stat-num span { color: var(--purple-neon); }
+.comp-stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+
+/* ── Main two-column shell ── */
+.comp-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: calc(100vh - 152px); /* subtract topbar + navbar + banner */
+  align-items: start;
+}
+
+/* ── LEFT SIDEBAR ── */
+.comp-sidebar {
+  background: #0d0d1a;
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  position: sticky;
+  top: 64px;            /* stick below navbar */
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+.sidebar-heading {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 11px;
+  text-transform: uppercase; letter-spacing: 2px; color: var(--text3);
+  padding: 0 20px 12px;
+}
+.sidebar-btn {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 11px 20px; background: transparent; border: none;
+  color: var(--text2); font-family: 'Barlow', sans-serif; font-weight: 600; font-size: 13px;
+  cursor: pointer; transition: all .18s; text-align: left; border-left: 3px solid transparent;
+  position: relative;
+}
+.sidebar-btn svg { width: 17px; height: 17px; color: var(--text3); flex-shrink: 0; transition: color .18s; }
+.sidebar-btn .sidebar-count {
+  margin-left: auto; font-size: 10px; font-weight: 700;
+  background: rgba(255,255,255,.06); border-radius: 10px; padding: 1px 7px; color: var(--text3);
+}
+.sidebar-btn:hover {
+  background: rgba(124,58,237,.08); color: white; border-left-color: var(--purple);
+}
+.sidebar-btn:hover svg { color: var(--purple-neon); }
+.sidebar-btn.active {
+  background: rgba(124,58,237,.15); color: white; border-left-color: var(--purple-neon);
+}
+.sidebar-btn.active svg { color: var(--purple-neon); }
+.sidebar-btn.active .sidebar-count { background: rgba(192,132,252,.15); color: var(--purple-neon); }
+.sidebar-divider { height: 1px; background: var(--border); margin: 12px 20px; }
+
+/* ── RIGHT CONTENT AREA ── */
+.comp-content { padding: 32px 36px; }
+
+/* Search + sort bar */
+.comp-toolbar {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 28px;
+}
+.comp-search-wrap {
+  flex: 1; position: relative;
+}
+.comp-search-wrap svg {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--text3); pointer-events: none;
+}
+.comp-search {
+  width: 100%; background: var(--card); border: 1px solid var(--border);
+  color: white; padding: 10px 12px 10px 38px; border-radius: 6px;
+  font-size: 13px; font-family: 'Barlow', sans-serif; outline: none; transition: border-color .2s;
+}
+.comp-search:focus { border-color: var(--purple); }
+.comp-search::placeholder { color: var(--text3); }
+.comp-sort {
+  background: var(--card); border: 1px solid var(--border); color: var(--text2);
+  padding: 10px 14px; border-radius: 6px; font-size: 13px;
+  font-family: 'Barlow', sans-serif; cursor: pointer; outline: none;
+}
+
+/* Category section title */
+.comp-cat-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+.comp-cat-header-icon {
+  width: 38px; height: 38px; border-radius: 8px;
+  background: rgba(124,58,237,.15); border: 1px solid rgba(192,132,252,.2);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.comp-cat-header-icon svg { width: 20px; height: 20px; color: var(--purple-neon); }
+.comp-cat-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 22px; text-transform: uppercase; letter-spacing: .5px;
+}
+.comp-cat-sub { font-size: 12px; color: var(--text3); }
+.comp-cat-badge {
+  margin-left: auto; background: rgba(124,58,237,.15); border: 1px solid rgba(192,132,252,.2);
+  color: var(--purple-neon); font-size: 11px; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: .5px;
+}
+
+/* Category section visibility */
+.comp-category { display: none; }
+.comp-category.active { display: block; animation: fadeSlide .22s ease both; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ── COMPONENT CARDS — table-row style layout ── */
+/* Each card is a horizontal row, NOT a thumbnail grid */
+.comp-list { display: flex; flex-direction: column; gap: 10px; }
+
+.comp-row {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  align-items: center; gap: 0;
+  cursor: pointer; transition: border-color .2s, box-shadow .2s;
+  overflow: hidden;
+}
+.comp-row:hover { border-color: var(--purple); box-shadow: 0 4px 20px rgba(124,58,237,.12); }
+.comp-row.expanded { border-color: var(--purple-neon); }
+
+/* Image cell */
+.comp-row-img {
+  width: 80px; height: 80px; flex-shrink: 0;
+  background: linear-gradient(145deg, #0a0a1a, #15152e);
+  display: flex; align-items: center; justify-content: center;
+  border-right: 1px solid var(--border); padding: 10px;
+}
+.comp-row-img img {
+  width: 100%; height: 100%; object-fit: contain;
+  transition: transform .25s;
+}
+.comp-row:hover .comp-row-img img { transform: scale(1.08); }
+
+/* Info cell */
+.comp-row-info {
+  padding: 14px 18px; display: flex; flex-direction: column; gap: 4px;
+}
+.comp-row-name {
+  font-weight: 700; font-size: 14px; color: var(--text); line-height: 1.3;
+}
+.comp-row-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.comp-row-tag {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  padding: 2px 8px; border-radius: 3px; background: rgba(255,255,255,.05); color: var(--text3);
+  border: 1px solid rgba(255,255,255,.06);
+}
+
+/* Price + action cell */
+.comp-row-right {
+  padding: 14px 18px; display: flex; flex-direction: column;
+  align-items: flex-end; gap: 8px; border-left: 1px solid var(--border); min-width: 140px;
+}
+.comp-row-price {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 20px; color: var(--purple-neon); white-space: nowrap;
+}
+.comp-row-price-label { font-size: 10px; color: var(--text3); text-transform: uppercase; margin-top: -4px; }
+.comp-row-btn {
+  background: transparent; border: 1px solid var(--border); color: var(--text2);
+  padding: 6px 14px; border-radius: 4px; font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer; transition: all .18s; display: flex; align-items: center; gap: 5px;
+}
+.comp-row-btn svg { width: 12px; height: 12px; transition: transform .2s; }
+.comp-row.expanded .comp-row-btn svg { transform: rotate(180deg); }
+.comp-row-btn:hover, .comp-row.expanded .comp-row-btn {
+  background: var(--purple); border-color: var(--purple); color: white;
+}
+
+/* ── DETAILS DRAWER ── */
+.comp-drawer {
+  display: none;
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+  margin-top: -8px; /* overlap card slightly */
+}
+.comp-drawer.open {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  animation: drawerOpen .2s ease both;
+}
+@keyframes drawerOpen {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Specs panel */
+.drawer-specs { padding: 20px 24px; border-right: 1px solid var(--border); }
+.drawer-panel-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--purple-neon); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.drawer-panel-title::after { content: ''; flex: 1; height: 1px; background: rgba(192,132,252,.15); }
+.spec-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.03); gap: 12px;
+}
+.spec-row:last-child { border-bottom: none; }
+.spec-key { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; flex-shrink: 0; }
+.spec-val { font-size: 12px; color: var(--text2); font-weight: 600; text-align: right; }
+
+/* Stores panel */
+.drawer-stores { padding: 20px 24px; }
+.store-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: rgba(255,255,255,.02); text-decoration: none;
+  margin-bottom: 8px; transition: all .18s; gap: 10px;
+}
+.store-row:last-child { margin-bottom: 0; }
+.store-row:hover { background: rgba(124,58,237,.12); border-color: var(--purple); }
+.store-left { display: flex; align-items: center; gap: 8px; }
+.store-left svg { width: 13px; height: 13px; color: var(--text3); flex-shrink: 0; }
+.store-name { font-size: 13px; font-weight: 600; color: var(--text2); }
+.store-row:hover .store-name { color: white; }
+.store-price {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px;
+  color: var(--purple-neon); white-space: nowrap;
+}
+.no-stores { font-size: 12px; color: var(--text3); text-align: center; padding: 20px; font-style: italic; }
+
+/* Empty state */
+.comp-empty {
+  text-align: center; padding: 60px 20px; color: var(--text3);
+}
+.comp-empty svg { width: 44px; height: 44px; margin: 0 auto 12px; opacity: .25; display: block; }
+.comp-empty p { font-size: 14px; }
+
+/* ─────────────────────────────────────────
+   FOOTER TRUST BAR  (identical to home)
+───────────────────────────────────────── */
+.footer-trust {
+  background: #0a0a14; border-top: 1px solid var(--border);
+  display: flex; justify-content: center;
+}
+.trust-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 32px; border-right: 1px solid var(--border); flex: 1; justify-content: center;
+}
+.trust-item:last-child { border-right: none; }
+.trust-icon { width: 28px; height: 28px; color: var(--purple-neon); flex-shrink: 0; }
+.trust-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.trust-sub   { font-size: 11px; color: var(--text3); }
+
+/* Search highlight */
+.search-hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ TOP BAR ══════════════ -->
+<div class="topbar">
+  <div class="topbar-social">
+    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+  </div>
+  <div class="topbar-center">Welcome to Q PC Builder</div>
+  <div class="topbar-right">
+    <a href="#">FAQs</a>
+    <a href="#">Contact Us</a>
+  </div>
+</div>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar">
+  <a href="{{ url_for('home') }}" class="logo">
+    <div class="logo-icon">Q</div>
+    <div class="logo-text">PC BUILDER</div>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('home') }}">HOME</a>
+    <a href="{{ url_for('build') }}">BUILD YOUR OWN</a>
+    <a href="{{ url_for('components') }}" class="active">COMPONENTS</a>
+    <a href="#">ACCESSORIES</a>
+    <a href="#">DEALS</a>
+  </div>
+  <div class="nav-right">
+    {% if session.get('user') %}
+    <div class="user-menu">
+      {{ session.get('user') }}
+      <div class="dropdown">
+        <a href="{{ url_for('logout') }}">Logout</a>
+      </div>
+    </div>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="user-icon">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+    {% endif %}
+    <button class="cart-btn">₱0.00</button>
+  </div>
+</nav>
+
+<!-- ══════════════ PAGE BANNER ══════════════ -->
+<div class="comp-banner">
+  <div class="comp-banner-left">
+    <div class="comp-banner-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="7" width="10" height="10" rx="1"/>
+        <line x1="9" y1="7" x2="9" y2="4"/><line x1="12" y1="7" x2="12" y2="4"/><line x1="15" y1="7" x2="15" y2="4"/>
+        <line x1="9" y1="17" x2="9" y2="20"/><line x1="12" y1="17" x2="12" y2="20"/><line x1="15" y1="17" x2="15" y2="20"/>
+        <line x1="7" y1="9" x2="4" y2="9"/><line x1="7" y1="12" x2="4" y2="12"/><line x1="7" y1="15" x2="4" y2="15"/>
+        <line x1="17" y1="9" x2="20" y2="9"/><line x1="17" y1="12" x2="20" y2="12"/><line x1="17" y1="15" x2="20" y2="15"/>
+      </svg>
+    </div>
+    <div>
+      <div class="comp-banner-title">PC <span>Components</span></div>
+      <div class="comp-banner-sub">Browse parts · Compare store prices · Build smarter</div>
+    </div>
+  </div>
+  <div class="comp-banner-stats">
+    <div>
+      <div class="comp-stat-num">
+        {{ (cpus|length) + (gpus|length) + (rams|length) + (motherboards|length) + (storages|length) + (psus|length) + (cases|length) }}<span>+</span>
+      </div>
+      <div class="comp-stat-label">Components</div>
+    </div>
+    <div>
+      <div class="comp-stat-num">7<span></span></div>
+      <div class="comp-stat-label">Categories</div>
+    </div>
+    <div>
+      <div class="comp-stat-num">PH<span>🇵🇭</span></div>
+      <div class="comp-stat-label">Store Prices</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN SHELL ══════════════ -->
+<div class="comp-shell">
+
+  <!-- ────── LEFT SIDEBAR ────── -->
+  <aside class="comp-sidebar">
+    <div class="sidebar-heading">Categories</div>
+
+    <!-- CPU -->
+    <button class="sidebar-btn active" onclick="showCategory('cpu', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="7" width="10" height="10" rx="1"/>
+        <line x1="9" y1="7" x2="9" y2="4"/><line x1="12" y1="7" x2="12" y2="4"/><line x1="15" y1="7" x2="15" y2="4"/>
+        <line x1="9" y1="17" x2="9" y2="20"/><line x1="12" y1="17" x2="12" y2="20"/><line x1="15" y1="17" x2="15" y2="20"/>
+        <line x1="7" y1="9" x2="4" y2="9"/><line x1="7" y1="12" x2="4" y2="12"/><line x1="7" y1="15" x2="4" y2="15"/>
+        <line x1="17" y1="9" x2="20" y2="9"/><line x1="17" y1="12" x2="20" y2="12"/><line x1="17" y1="15" x2="20" y2="15"/>
+      </svg>
+      CPU
+      <span class="sidebar-count">{{ cpus|length }}</span>
+    </button>
+
+    <!-- GPU -->
+    <button class="sidebar-btn" onclick="showCategory('gpu', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="8" width="20" height="10" rx="2"/>
+        <rect x="5" y="10" width="6" height="6" rx="1"/>
+        <circle cx="16" cy="13" r="2"/>
+        <line x1="6" y1="18" x2="6" y2="21"/><line x1="10" y1="18" x2="10" y2="21"/>
+        <line x1="14" y1="18" x2="14" y2="21"/><line x1="18" y1="18" x2="18" y2="21"/>
+        <line x1="2" y1="11" x2="0" y2="11"/><line x1="2" y1="15" x2="0" y2="15"/>
+      </svg>
+      GPU
+      <span class="sidebar-count">{{ gpus|length }}</span>
+    </button>
+
+    <!-- RAM -->
+    <button class="sidebar-btn" onclick="showCategory('ram', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="3" height="16" rx="1"/>
+        <rect x="9" y="4" width="3" height="16" rx="1"/>
+        <rect x="14" y="4" width="3" height="16" rx="1"/>
+        <line x1="4" y1="8" x2="20" y2="8"/>
+        <line x1="4" y1="16" x2="20" y2="16"/>
+      </svg>
+      RAM
+      <span class="sidebar-count">{{ rams|length }}</span>
+    </button>
+
+    <!-- Motherboard -->
+    <button class="sidebar-btn" onclick="showCategory('motherboard', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="2"/>
+        <rect x="5" y="5" width="6" height="6" rx="1"/>
+        <rect x="13" y="5" width="6" height="3" rx=".5"/>
+        <rect x="13" y="10" width="6" height="3" rx=".5"/>
+        <line x1="5" y1="14" x2="5" y2="19"/><line x1="8" y1="14" x2="8" y2="19"/>
+        <line x1="11" y1="14" x2="11" y2="19"/><line x1="14" y1="14" x2="14" y2="19"/>
+        <line x1="17" y1="14" x2="17" y2="19"/>
+      </svg>
+      Motherboard
+      <span class="sidebar-count">{{ motherboards|length }}</span>
+    </button>
+
+    <!-- Storage -->
+    <button class="sidebar-btn" onclick="showCategory('storage', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="6" width="20" height="12" rx="2"/>
+        <circle cx="17" cy="12" r="2"/>
+        <line x1="5" y1="10" x2="12" y2="10"/>
+        <line x1="5" y1="14" x2="12" y2="14"/>
+      </svg>
+      Storage
+      <span class="sidebar-count">{{ storages|length }}</span>
+    </button>
+
+    <!-- PSU -->
+    <button class="sidebar-btn" onclick="showCategory('psu', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"/>
+        <path d="M13 9l-3 4h3l-3 4"/>
+        <circle cx="18" cy="9" r="1" fill="currentColor"/>
+        <circle cx="18" cy="13" r="1" fill="currentColor"/>
+      </svg>
+      PSU
+      <span class="sidebar-count">{{ psus|length }}</span>
+    </button>
+
+    <!-- Case -->
+    <button class="sidebar-btn" onclick="showCategory('case', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="2" width="12" height="20" rx="2"/>
+        <rect x="9" y="5" width="6" height="4" rx=".5"/>
+        <circle cx="12" cy="15" r="2"/>
+        <rect x="10" y="19" width="2" height="1.5" rx=".3"/>
+        <rect x="12" y="19" width="2" height="1.5" rx=".3"/>
+      </svg>
+      Case
+      <span class="sidebar-count">{{ cases|length }}</span>
+    </button>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-heading" style="padding-top:4px;">Quick Links</div>
+    <button class="sidebar-btn" data-home-url="{{ url_for('home') }}" onclick="window.location=this.dataset.homeUrl">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Back to Home
+    </button>
+  </aside>
+
+  <!-- ────── RIGHT CONTENT ────── -->
+  <main class="comp-content">
+
+    <!-- Search + sort toolbar -->
+    <div class="comp-toolbar">
+      <div class="comp-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="comp-search" type="text" placeholder="Search components…" oninput="filterSearch(this.value)">
+      </div>
+      <select class="comp-sort" onchange="sortItems(this.value)">
+        <option value="default">Sort: Default</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="name-az">Name: A → Z</option>
+      </select>
+    </div>
+
+
+    {# ════════════════════════════════════════════
+       JINJA MACRO — renders ONE component row
+       ════════════════════════════════════════════ #}
+    {% macro comp_row(item, category, spec_keys=[]) %}
+      {%- set row_id = (category ~ '__' ~ item.name) | replace(' ', '_') | replace('/', '_') | replace(',','') -%}
+      {%- set min_price = 0 -%}
+      {%- if item.stores -%}
+        {%- set min_price = item.stores | map(attribute='price') | list | min -%}
+      {%- endif -%}
+
+      <!-- Card row -->
+      <div class="comp-row" id="row-{{ row_id }}"
+           data-name="{{ item.name | lower }}"
+           data-price="{{ min_price }}"
+           onclick="toggleDrawer('{{ row_id }}')">
+
+        <!-- Image -->
+        <div class="comp-row-img">
+          <img
+            src="{{ item.image if item.image else 'https://via.placeholder.com/300x200?text=PC+Part' }}"
+            alt="{{ item.name }}"
+            onerror="this.src='https://via.placeholder.com/300x200?text=PC+Part'">
+        </div>
+
+        <!-- Name + tag chips -->
+        <div class="comp-row-info">
+          <div class="comp-row-name">{{ item.name }}</div>
+          <div class="comp-row-tags">
+            {%- for key in spec_keys[:3] -%}
+              {%- if item[key] is defined and item[key] -%}
+                <span class="comp-row-tag">{{ item[key] }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <!-- Price + button -->
+        <div class="comp-row-right">
+          {% if min_price %}
+            <div class="comp-row-price">from ₱{{ "{:,}".format(min_price | int) }}</div>
+            <div class="comp-row-price-label">Lowest store price</div>
+          {% else %}
+            <div class="comp-row-price" style="font-size:13px;color:var(--text3);">No price yet</div>
+          {% endif %}
+          <button class="comp-row-btn" onclick="event.stopPropagation();toggleDrawer('{{ row_id }}')">
+            Details
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer -->
+      <div class="comp-drawer" id="drawer-{{ row_id }}">
+        <!-- Left: specs -->
+        <div class="drawer-specs">
+          <div class="drawer-panel-title">Specifications</div>
+          {%- set ns = namespace(has=false) -%}
+          {%- for key in spec_keys -%}
+            {%- if item[key] is defined and item[key] -%}
+              {%- set ns.has = true -%}
+              <div class="spec-row">
+                <span class="spec-key">{{ key | replace('_',' ') | title }}</span>
+                <span class="spec-val">{{ item[key] }}</span>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if not ns.has -%}
+            <p style="font-size:12px;color:var(--text3);font-style:italic;">No specifications available.</p>
+          {%- endif -%}
+        </div>
+
+        <!-- Right: stores -->
+        <div class="drawer-stores">
+          <div class="drawer-panel-title">Where to Buy</div>
+          {%- if item.stores -%}
+            {%- for store in item.stores -%}
+              <a href="{{ store.url }}" target="_blank" rel="noopener" class="store-row" onclick="event.stopPropagation()">
+                <div class="store-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                  </svg>
+                  <span class="store-name">{{ store.store }}</span>
+                </div>
+                <span class="store-price">₱{{ "{:,}".format(store.price | int) }}</span>
+              </a>
+            {%- endfor -%}
+          {%- else -%}
+            <p class="no-stores">No stores listed yet.</p>
+          {%- endif -%}
+        </div>
+      </div>
+    {% endmacro %}
+
+
+    {# ════════════════════════════════════════════
+       JINJA MACRO — renders a full category section
+       ════════════════════════════════════════════ #}
+    {% macro cat_section(id, label, subtitle, icon_svg, items, spec_keys, active=false) %}
+    <section class="comp-category {% if active %}active{% endif %}" id="cat-{{ id }}">
+      <div class="comp-cat-header">
+        <div class="comp-cat-header-icon">{{ icon_svg | safe }}</div>
+        <div>
+          <div class="comp-cat-title">{{ label }}</div>
+          <div class="comp-cat-sub">{{ subtitle }}</div>
+        </div>
+        <span class="comp-cat-badge">{{ items|length }} listed</span>
+      </div>
+
+      {% if items %}
+        <div class="comp-list" id="list-{{ id }}">
+          {% for item in items %}
+            {{ comp_row(item, id, spec_keys) }}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="comp-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <p>No {{ label }} listed yet.</p>
+        </div>
+      {% endif %}
+    </section>
+    {% endmacro %}
+
+
+    {# ════════════════════════════════════════════
+       RENDER ALL CATEGORIES
+       ════════════════════════════════════════════ #}
+
+    {{ cat_section(
+      id='cpu', label='CPUs', subtitle='Processors — the brain of your build',
+      icon_svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1"/><line x1="9" y1="7" x2="9" y2="4"/><line x1="12" y1="7" x2="12" y2="4"/><line x1="15" y1="7" x2="15" y2="4"/><line x1="9" y1="17" x2="9" y2="20"/><line x1="12" y1="17" x2="12" y2="20"/><line x1="15" y1="17" x2="15" y2="20"/><line x1="7" y1="9" x2="4" y2="9"/><line x1="7" y1="12" x2="4" y2="12"/><line x1="7" y1="15" x2="4" y2="15"/><line x1="17" y1="9" x2="20" y2="9"/><line x1="17" y1="12" x2="20" y2="12"/><line x1="17" y1="15" x2="20" y2="15"/></svg>',
+      items=cpus,
+      spec_keys=['brand','cores','threads','base_clock','boost_clock','socket','tdp','architecture'],
+      active=true
+    ) }}
+
+    {{ cat_section(
+      id='gpu', label='GPUs', subtitle='Graphics cards — power your visuals',
+      icon_svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="10" rx="2"/><rect x="5" y="10" width="6" height="6" rx="1"/><circle cx="16" cy="13" r="2"/><line x1="6" y1="18" x2="6" y2="21"/><line x1="10" y1="18" x2="10" y2="21"/><line x1="14" y1="18" x2="14" y2="21"/><line x1="18" y1="18" x2="18" y2="21"/></svg>',
+      items=gpus,
+      spec_keys=['brand','vram','vram_type','boost_clock','tdp','bus_interface','resolution']
+    ) }}
+
+    {{ cat_section(
+      id='ram', label='RAM', subtitle='System memory — faster RAM, smoother gameplay',
+      icon_svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="3" height="16" rx="1"/><rect x="9" y="4" width="3" height="16" rx="1"/><rect x="14" y="4" width="3" height="16" rx="1"/><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>',
+      items=rams,
+      spec_keys=['brand','capacity','type','speed','cas_latency','voltage','modules']
+    ) }}
+
+    {{ cat_section(
+      id='motherboard', label='Motherboards', subtitle='The foundation of every build',
+      icon_svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2"/><rect x="5" y="5" width="6" height="6" rx="1"/><rect x="13" y="5" width="6" height="3" rx=".5"/><rect x="13" y="10" width="6" height="3" rx=".5"/><line x1="5" y1="14" x2="5" y2="19"/><line x1="8" y1="14" x2="8" y2="19"/><line x1="11" y1="14" x2="11" y2="19"/></svg>',
+      items=motherboards,
+      spec_keys=['brand','socket','chipset','form_factor','memory_slots','max_memory','pcie_slots']
+    ) }}
+
+    {{ cat_section(
+      id='storage', label='Storage', subtitle='SSDs & HDDs — fast storage for games and files',
+      icon_svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="17" cy="12" r="2"/><line x1="5" y1="10" x2="12" y2="10"/><line x1="5" y1="14" x2="12" y2="14"/></svg>',
+      items=storages,
+      spec_keys=['brand','capacity','type','interface','read_speed','write_speed','form_factor']
+    ) }}
+
+    {{ cat_section(
+      id='psu', label='PSUs', subtitle='Power supplies — reliable delivery for your whole system',
+      icon_svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M13 9l-3 4h3l-3 4"/></svg>',
+      items=psus,
+      spec_keys=['brand','wattage','efficiency','modular','form_factor','fan_size','protection']
+    ) }}
+
+    {{ cat_section(
+      id='case', label='Cases', subtitle='PC chassis — house your build in style',
+      icon_svg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><rect x="9" y="5" width="6" height="4" rx=".5"/><circle cx="12" cy="15" r="2"/></svg>',
+      items=cases,
+      spec_keys=['brand','form_factor','supported_mb','max_gpu_length','max_cpu_cooler','drive_bays','fans_included']
+    ) }}
+
+  </main>
+</div>{# /comp-shell #}
+
+<!-- ══════════════ FOOTER TRUST BAR ══════════════ -->
+<div class="footer-trust">
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div><div class="trust-label">Expert Support</div><div class="trust-sub">We're here to help</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div><div class="trust-label">Quality Parts</div><div class="trust-sub">Top brands only</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div><div class="trust-label">Warranty</div><div class="trust-sub">Up to 3 Years</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    <div><div class="trust-label">Secure Payment</div><div class="trust-sub">100% Safe Checkout</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    <div><div class="trust-label">Fast Shipping</div><div class="trust-sub">Nationwide Delivery</div></div>
+  </div>
+</div>
+
+<!-- ══════════════ JAVASCRIPT ══════════════ -->
+<script>
+/* ── showCategory(id, btn)
+   Hides all sections, shows selected, updates sidebar active state ── */
+function showCategory(id, btn) {
+  // Hide all
+  document.querySelectorAll('.comp-category').forEach(el => el.classList.remove('active'));
+  // Show target
+  var target = document.getElementById('cat-' + id);
+  if (target) target.classList.add('active');
+  // Sidebar active
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  // Clear search
+  document.querySelector('.comp-search').value = '';
+  document.querySelectorAll('.comp-row, .comp-drawer').forEach(el => {
+    el.classList.remove('search-hidden');
+    if (el.classList.contains('comp-drawer')) {
+      el.classList.remove('open');
+    }
+  });
+  document.querySelectorAll('.comp-row').forEach(el => el.classList.remove('expanded'));
+}
+
+/* ── toggleDrawer(rowId)
+   Opens/closes the detail drawer for a row; closes others in same section ── */
+function toggleDrawer(rowId) {
+  var row    = document.getElementById('row-' + rowId);
+  var drawer = document.getElementById('drawer-' + rowId);
+  var isOpen = drawer.classList.contains('open');
+
+  // Close all open drawers in the active category
+  var activeSection = document.querySelector('.comp-category.active');
+  if (activeSection) {
+    activeSection.querySelectorAll('.comp-drawer.open').forEach(d => d.classList.remove('open'));
+    activeSection.querySelectorAll('.comp-row.expanded').forEach(r => r.classList.remove('expanded'));
+  }
+
+  if (!isOpen) {
+    drawer.classList.add('open');
+    row.classList.add('expanded');
+    // Scroll into view smoothly
+    setTimeout(() => row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  }
+}
+
+/* ── filterSearch(query)
+   Hides rows whose name doesn't match the search string ── */
+function filterSearch(query) {
+  var q = query.toLowerCase().trim();
+  var activeSection = document.querySelector('.comp-category.active');
+  if (!activeSection) return;
+
+  activeSection.querySelectorAll('.comp-row').forEach(function(row) {
+    var name    = row.getAttribute('data-name') || '';
+    var drawer  = document.getElementById(row.id.replace('row-', 'drawer-'));
+    var matches = !q || name.includes(q);
+    if (matches) {
+      row.classList.remove('search-hidden');
+      if (drawer) drawer.classList.remove('search-hidden');
+    } else {
+      row.classList.add('search-hidden');
+      // Also close drawer if hidden
+      if (drawer) {
+        drawer.classList.add('search-hidden');
+        drawer.classList.remove('open');
+        row.classList.remove('expanded');
+      }
+    }
+  });
+}
+
+/* ── sortItems(value)
+   Re-orders rows in the active list by price or name ── */
+function sortItems(value) {
+  var activeSection = document.querySelector('.comp-category.active');
+  if (!activeSection) return;
+  var list = activeSection.querySelector('.comp-list');
+  if (!list) return;
+
+  // Collect pairs of [row, drawer]
+  var pairs = [];
+  var children = Array.from(list.children);
+  for (var i = 0; i < children.length; i++) {
+    var el = children[i];
+    if (el.classList.contains('comp-row')) {
+      var nextEl = children[i + 1];
+      var drawer = (nextEl && nextEl.classList.contains('comp-drawer')) ? nextEl : null;
+      pairs.push({ row: el, drawer: drawer });
+    }
+  }
+
+  pairs.sort(function(a, b) {
+    if (value === 'price-asc') {
+      return (parseFloat(a.row.dataset.price) || 0) - (parseFloat(b.row.dataset.price) || 0);
+    } else if (value === 'price-desc') {
+      return (parseFloat(b.row.dataset.price) || 0) - (parseFloat(a.row.dataset.price) || 0);
+    } else if (value === 'name-az') {
+      return (a.row.dataset.name || '').localeCompare(b.row.dataset.name || '');
+    }
+    return 0;
+  });
+
+  // Re-append in new order
+  pairs.forEach(function(p) {
+    list.appendChild(p.row);
+    if (p.drawer) list.appendChild(p.drawer);
+  });
+}
+</script>
+
+<script>
+// Advanced Smooth Scroll
+const scrollConfig = {
+  stepSize: 100,        // px
+  animationTime: 400,   // ms
+  accelerationMax: 3,   // x multiplier
+  accelerationDelta: 50 // ms between events
+};
+
+let lastScrollTime = 0;
+let scrollAnimationId = null;
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function smoothScroll(delta) {
+  const now = Date.now();
+  const timeSinceLastScroll = now - lastScrollTime;
+  let acceleration = 1;
+
+  if (timeSinceLastScroll < scrollConfig.accelerationDelta) {
+    acceleration = Math.min(
+      scrollConfig.accelerationMax,
+      1 + (scrollConfig.accelerationMax - 1) * (1 - timeSinceLastScroll / scrollConfig.accelerationDelta)
+    );
+  }
+
+  const stepSize = scrollConfig.stepSize * Math.sign(delta) * acceleration;
+  const animationDuration = scrollConfig.animationTime;
+  const startTime = now;
+  const startScroll = document.scrollingElement ? document.scrollingElement.scrollTop : window.scrollY;
+
+  function animate() {
+    const elapsed = Date.now() - startTime;
+    const progress = Math.min(elapsed / animationDuration, 1);
+    const easeProgress = easeOutCubic(progress);
+    const newScroll = startScroll + stepSize * easeProgress;
+
+    window.scrollTo(0, newScroll);
+
+    if (progress < 1) {
+      scrollAnimationId = requestAnimationFrame(animate);
+    }
+  }
+
+  if (scrollAnimationId) {
+    cancelAnimationFrame(scrollAnimationId);
+  }
+
+  scrollAnimationId = requestAnimationFrame(animate);
+  lastScrollTime = now;
+}
+
+document.addEventListener('wheel', function(e) {
+  if (Math.abs(e.deltaY) > 10) {
+    e.preventDefault();
+    smoothScroll(e.deltaY);
+  }
+}, { passive: false });
+</script>
+</script>
+
+</body>
+</html>

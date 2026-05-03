@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Your Own — Q PC Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────
+   BASE RESET + CSS VARIABLES (same as home)
+───────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --purple:      #7c3aed;
+  --purple-light:#9f5cf7;
+  --purple-neon: #c084fc;
+  --dark:        #0a0a0f;
+  --dark2:       #0f0f1a;
+  --card:        #111120;
+  --card2:       #16162a;
+  --border:      #2a2a4a;
+  --border2:     #3a1a6a;
+  --text:        #ffffff;
+  --text2:       #b0b0c8;
+  --text3:       #7070a0;
+  --cyan:        #06b6d4;
+  --green:       #10b981;
+  --yellow:      #f59e0b;
+  --red:         #e11d48;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Barlow', sans-serif; background: var(--dark); color: var(--text); overflow-x: hidden; }
+svg  { display: inline-block; }
+a    { text-decoration: none; }
+
+/* ─────────────────────────────────────────
+   TOP BAR  (identical to home)
+───────────────────────────────────────── */
+.topbar {
+  background: #0d0d1a; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 40px; font-size: 12px; color: var(--text2); z-index: 200; position: relative;
+}
+.topbar-social { display: flex; gap: 14px; align-items: center; }
+.topbar-social svg { width: 16px; height: 16px; fill: var(--text2); cursor: pointer; transition: fill .2s; }
+.topbar-social svg:hover { fill: var(--purple-neon); }
+.topbar-center  { font-size: 12px; color: var(--text2); letter-spacing: .5px; }
+.topbar-right   { display: flex; gap: 20px; }
+.topbar-right a { color: var(--text2); text-decoration: none; font-size: 12px; }
+.topbar-right a:hover { color: var(--purple-neon); }
+
+/* ─────────────────────────────────────────
+   NAVBAR  (identical to home)
+───────────────────────────────────────── */
+.navbar {
+  background: rgba(10,10,20,.9); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 40px; height: 64px; position: sticky; top: 0; z-index: 100;
+}
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-icon {
+  width: 36px; height: 36px; background: var(--purple); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 20px; color: white;
+}
+.logo-text { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 2px; color: white; }
+.nav-links { display: flex; gap: 4px; align-items: center; }
+.nav-links a {
+  color: var(--text2); text-decoration: none; font-size: 13px; font-weight: 600;
+  padding: 8px 14px; border-radius: 4px; letter-spacing: .5px; transition: all .2s; text-transform: uppercase;
+}
+.nav-links a:hover { color: white; }
+.nav-links a.active { background: var(--purple); color: white; }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-icon { width: 20px; height: 20px; color: var(--text2); cursor: pointer; transition: color .2s; }
+.nav-icon:hover { color: white; }
+.cart-btn {
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px;
+  font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; background: transparent; transition: all .2s;
+}
+.cart-btn:hover { border-color: var(--purple); color: white; }
+
+/* ─────────────────────────────────────────
+   BUILD PAGE — UNIQUE LAYOUT
+───────────────────────────────────────── */
+
+/* Page header */
+.build-banner {
+  background: linear-gradient(135deg, #0d0520 0%, #1a0a3e 30%, #0f0725 70%, #0a0a1f 100%);
+  border-bottom: 1px solid var(--border2);
+  padding: 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.build-banner::before {
+  content: '';
+  position: absolute; top: -50%; right: -10%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(124,58,237,.15) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.build-banner-left { display: flex; align-items: center; gap: 24px; position: relative; z-index: 1; }
+.build-banner-icon {
+  width: 64px; height: 64px; background: linear-gradient(135deg, rgba(124,58,237,.3), rgba(192,132,252,.1));
+  border: 2px solid rgba(192,132,252,.3); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  box-shadow: 0 8px 32px rgba(124,58,237,.2);
+}
+.build-banner-icon svg { width: 32px; height: 32px; color: var(--purple-neon); }
+.build-banner-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 42px; text-transform: uppercase; letter-spacing: 1px; line-height: 1;
+  background: linear-gradient(135deg, #fff 0%, #c084fc 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.build-banner-sub { font-size: 14px; color: var(--text3); margin-top: 6px; }
+.build-banner-stats { display: flex; gap: 40px; position: relative; z-index: 1; }
+.build-stat-card {
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px; padding: 16px 24px; text-align: center;
+  backdrop-filter: blur(8px);
+}
+.build-stat-num {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 28px; color: white; line-height: 1;
+}
+.build-stat-num span { color: var(--purple-neon); }
+.build-stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
+
+/* ── Main content area ── */
+.build-content { padding: 40px; max-width: 1400px; margin: 0 auto; }
+
+/* ── RECOMMENDED BUILD (top section) ── */
+.recommended-section { margin-bottom: 48px; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+}
+.section-title-group { display: flex; align-items: center; gap: 12px; }
+.section-icon {
+  width: 40px; height: 40px; background: linear-gradient(135deg, rgba(6,182,212,.2), rgba(6,182,212,.05));
+  border: 1px solid rgba(6,182,212,.3); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.section-icon svg { width: 20px; height: 20px; color: var(--cyan); }
+.section-label {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 24px; text-transform: uppercase; letter-spacing: .5px;
+}
+.section-label span { color: var(--cyan); }
+.section-badge {
+  background: rgba(6,182,212,.15); border: 1px solid rgba(6,182,212,.3);
+  color: var(--cyan); font-size: 10px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px;
+}
+
+/* Build cards grid — from index.html */
+.builds-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.build-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+  position: relative;
+}
+.build-card:hover { transform: translateY(-4px); border-color: var(--purple); }
+.build-badge {
+  position: absolute; top: 12px; left: 12px; z-index: 2;
+  padding: 3px 10px; border-radius: 3px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-bestseller { background: var(--purple); color: white; }
+.build-img-wrap {
+  width: 100%; height: 200px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.build-img-wrap::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(124,58,237,0.12) 0%, transparent 70%);
+}
+.build-card:nth-child(1) .build-img-wrap { background: linear-gradient(145deg, #0a0a1a, #12102a); }
+.build-card:nth-child(2) .build-img-wrap { background: linear-gradient(145deg, #0a1015, #0f1f2a); }
+.build-card:nth-child(3) .build-img-wrap { background: linear-gradient(145deg, #150a1a, #200a20); }
+.build-card:nth-child(4) .build-img-wrap { background: linear-gradient(145deg, #15100a, #25180a); }
+.build-info { padding: 16px; }
+.build-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px; text-transform: uppercase; margin-bottom: 2px; }
+.build-tagline { font-size: 12px; color: var(--text3); margin-bottom: 12px; }
+.build-specs { list-style: none; margin-bottom: 16px; }
+.build-specs li { font-size: 12px; color: var(--text2); padding: 2px 0; display: flex; align-items: center; gap: 6px; }
+.build-specs li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--purple-neon); flex-shrink: 0; }
+.build-price { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 28px; color: white; margin-bottom: 14px; }
+.btn-view {
+  width: 100%; background: transparent; border: 1px solid var(--border);
+  color: var(--text2); padding: 10px; font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+  border-radius: 4px; cursor: pointer; transition: all 0.2s;
+}
+.btn-view:hover { background: var(--purple); border-color: var(--purple); color: white; }
+
+.rec-price-tag {
+  margin-left: auto;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 32px; color: var(--cyan);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--purple), #8b5cf6);
+  border: none; color: white; padding: 10px 24px; border-radius: 8px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+  text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+  transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 16px rgba(124,58,237,.3);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,58,237,.4); }
+.btn-primary svg { width: 16px; height: 16px; }
+.btn-outline {
+  background: transparent; border: 1px solid var(--border); color: var(--text2);
+  padding: 10px 24px; border-radius: 8px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+  text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+  transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-outline:hover { border-color: var(--purple); color: white; }
+.btn-outline svg { width: 16px; height: 16px; }
+
+.btn-danger {
+  background: transparent; border: 1px solid rgba(225,29,72,.3); color: var(--red);
+  padding: 10px 24px; border-radius: 8px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+  text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+  transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-danger:hover { background: rgba(225,29,72,.15); border-color: var(--red); }
+
+.btn-ship {
+  background: linear-gradient(135deg, var(--cyan), #0891b2);
+  border: none; color: white; padding: 10px 24px; border-radius: 8px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px;
+  text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+  transition: all .2s; display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 16px rgba(6,182,212,.3);
+}
+.btn-ship:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(6,182,212,.4); }
+.btn-ship svg { width: 16px; height: 16px; }
+
+/* ── BUILD LIBRARY (bottom section) ── */
+.library-controls { display: flex; gap: 12px; align-items: center; }
+.btn-new-build {
+  background: linear-gradient(135deg, var(--purple), #8b5cf6);
+  border: none; color: white; width: 44px; height: 44px; border-radius: 10px;
+  font-size: 24px; font-weight: 700; cursor: pointer;
+  transition: all .2s; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(124,58,237,.3);
+  line-height: 1;
+}
+.btn-new-build:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(124,58,237,.45); }
+.library-search-wrap { position: relative; flex: 1; max-width: 360px; }
+.library-search-wrap svg {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--text3); pointer-events: none;
+}
+.library-search {
+  width: 100%; background: var(--card); border: 1px solid var(--border);
+  color: white; padding: 10px 12px 10px 38px; border-radius: 8px;
+  font-size: 13px; font-family: 'Barlow', sans-serif; outline: none; transition: border-color .2s;
+}
+.library-search:focus { border-color: var(--purple); }
+.library-search::placeholder { color: var(--text3); }
+.library-sort {
+  background: var(--card); border: 1px solid var(--border); color: var(--text2);
+  padding: 10px 14px; border-radius: 8px; font-size: 13px;
+  font-family: 'Barlow', sans-serif; cursor: pointer; outline: none;
+}
+
+/* Build cards grid */
+.build-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px; margin-top: 24px;
+}
+.build-card-library {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; cursor: pointer; transition: all .2s;
+  display: flex; gap: 16px; position: relative;
+}
+.build-card-library:hover { border-color: var(--purple); box-shadow: 0 4px 20px rgba(124,58,237,.12); transform: translateY(-2px); }
+.build-card-thumb {
+  width: 80px; height: 80px; flex-shrink: 0;
+  background: linear-gradient(145deg, #0a0a1a, #15152e);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.04);
+}
+.build-card-thumb img, .build-card-thumb svg {
+  width: 90%; height: 90%; object-fit: contain;
+}
+.build-card-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.build-card-name {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+  font-size: 16px; letter-spacing: .3px; line-height: 1.2;
+}
+.build-card-specs { display: flex; flex-wrap: wrap; gap: 4px; }
+.build-card-spec {
+  font-size: 10px; font-weight: 600; color: var(--text3);
+  background: rgba(255,255,255,.03); padding: 2px 8px; border-radius: 3px;
+  text-transform: uppercase; letter-spacing: .3px;
+}
+.build-card-price {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 18px; color: var(--purple-neon); margin-top: auto;
+}
+.cpu-icon { margin-right: 6px; font-size: 14px; }
+.build-card-actions { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.build-card-action {
+  width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; color: var(--text3); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s; font-size: 14px;
+}
+.build-card-action:hover { border-color: var(--purple); color: white; background: rgba(124,58,237,.1); }
+.build-card-action.danger:hover { border-color: var(--red); color: var(--red); background: rgba(225,29,72,.1); }
+.build-card-badge {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  padding: 2px 8px; border-radius: 3px;
+}
+.badge-complete { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+.badge-draft { background: rgba(245,158,11,.15); color: var(--yellow); border: 1px solid rgba(245,158,11,.3); }
+
+/* Empty state */
+.build-empty {
+  grid-column: 1 / -1; text-align: center; padding: 80px 20px;
+  background: var(--card); border: 1px dashed var(--border); border-radius: 12px;
+}
+.build-empty svg { width: 56px; height: 56px; margin: 0 auto 16px; color: var(--text3); opacity: .4; display: block; }
+.build-empty h3 {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 18px;
+  margin-bottom: 8px; color: var(--text2);
+}
+.build-empty p { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+.build-empty .btn-primary { margin: 0 auto; display: inline-flex; }
+
+/* Simple new build modal (name only) */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  z-index: 300; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--card2); border: 1px solid var(--border2); border-radius: 16px;
+  width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto;
+  padding: 32px; animation: modalIn .25s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(.95) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+}
+.modal-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 22px; text-transform: uppercase; letter-spacing: .5px;
+}
+.modal-close {
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; color: var(--text3); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; transition: all .2s;
+}
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text3); margin-bottom: 6px;
+}
+.form-input {
+  width: 100%; background: var(--card); border: 1px solid var(--border);
+  color: white; padding: 10px 14px; border-radius: 8px;
+  font-size: 13px; font-family: 'Barlow', sans-serif; outline: none; transition: border-color .2s;
+}
+.form-input:focus { border-color: var(--purple); }
+.form-select {
+  width: 100%; background: var(--card); border: 1px solid var(--border);
+  color: white; padding: 10px 14px; border-radius: 8px;
+  font-size: 13px; font-family: 'Barlow', sans-serif; cursor: pointer; outline: none;
+}
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* ═══════════════════════════════════════════
+   FULL PC BUILDER MODAL — LARGE LAYOUT
+   ═══════════════════════════════════════════ */
+.builder-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85);
+  z-index: 400; align-items: center; justify-content: center;
+  backdrop-filter: blur(6px);
+}
+.builder-overlay.active { display: flex; }
+
+.builder-modal {
+  background: var(--dark2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  width: 95%;
+  max-width: 1200px;
+  max-height: 92vh;
+  overflow-y: auto;
+  animation: builderIn .3s ease;
+  display: flex;
+  flex-direction: column;
+}
+@keyframes builderIn {
+  from { opacity: 0; transform: scale(.96) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.builder-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(124,58,237,.08), transparent);
+  flex-shrink: 0;
+  position: sticky; top: 0; z-index: 10;
+}
+.builder-header-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 26px; text-transform: uppercase; letter-spacing: 1px;
+  display: flex; align-items: center; gap: 12px;
+}
+.builder-header-title svg { width: 28px; height: 28px; color: var(--purple-neon); }
+.builder-close {
+  width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; color: var(--text3); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; transition: all .2s;
+}
+.builder-close:hover { border-color: var(--red); color: var(--red); background: rgba(225,29,72,.05); }
+
+.builder-body {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Left column — build info + component selects */
+.builder-left {
+  padding: 24px 28px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+.builder-section-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+  font-size: 12px; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--purple-neon);
+  margin-bottom: 10px;
+  margin-top: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  display: flex; align-items: center; gap: 8px;
+}
+.builder-section-title:first-child { margin-top: 0; }
+.builder-section-title svg { width: 15px; height: 15px; }
+.builder-select-group { margin-bottom: 10px; }
+.builder-select-label {
+  display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text3); margin-bottom: 4px;
+}
+.builder-select {
+  width: 100%; background: var(--card); border: 1px solid var(--border);
+  color: white; padding: 10px 12px 10px 12px; border-radius: 6px;
+  font-size: 13px; font-family: 'Barlow', sans-serif; cursor: pointer; outline: none;
+  transition: border-color .2s;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237070a0' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+.builder-select:hover { border-color: var(--purple); }
+.builder-select:focus { border-color: var(--purple-neon); background-color: rgba(124, 58, 237, 0.1); }
+.builder-select option { background: var(--card2); color: var(--text); padding: 8px; }
+
+/* Component preview card (appears beside select) */
+.comp-preview {
+  display: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+  animation: fadeIn .2s ease;
+}
+.comp-preview.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.comp-preview-row {
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.comp-preview-img {
+  width: 80px; height: 80px; flex-shrink: 0;
+  background: linear-gradient(145deg, #0a0a1a, #15152e);
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.04);
+}
+.comp-preview-img img { width: 90%; height: 90%; object-fit: contain; }
+.comp-preview-details { flex: 1; }
+.comp-preview-name { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.comp-preview-specs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.comp-preview-spec {
+  font-size: 10px; font-weight: 600; color: var(--text3);
+  background: rgba(255,255,255,.03); padding: 2px 7px; border-radius: 3px;
+  text-transform: uppercase; letter-spacing: .3px;
+}
+.comp-preview-store-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text3); margin-bottom: 4px;
+}
+.comp-preview-store-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.04);
+  margin-bottom: 6px; font-size: 11px; gap: 8px;
+  transition: all .15s;
+  cursor: pointer;
+  background: rgba(124, 58, 237, 0.03);
+}
+.comp-preview-store-row:hover { 
+  background: rgba(124, 58, 237, 0.12); 
+  border-color: var(--purple); 
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+}
+.comp-preview-store-row.selected {
+  background: rgba(124, 58, 237, 0.2);
+  border-color: var(--purple);
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+}
+.comp-preview-store-row.selected .comp-preview-store-name {
+  color: var(--purple-neon);
+  font-weight: 700;
+}
+.comp-preview-store-row:hover { background: rgba(124,58,237,.08); border-color: var(--purple); }
+.comp-preview-store-name { color: var(--text2); }
+.comp-preview-store-price { font-weight: 700; color: var(--purple-neon); white-space: nowrap; }
+.comp-preview-store-link {
+  font-size: 9px; color: var(--cyan); text-decoration: none; font-weight: 600;
+  padding: 2px 6px; border: 1px solid rgba(6,182,212,.3); border-radius: 3px;
+  transition: all .15s;
+}
+.comp-preview-store-link:hover { background: rgba(6,182,212,.1); }
+
+/* Right column — summary panel */
+.builder-right {
+  padding: 24px 20px;
+  background: rgba(0,0,0,.15);
+  display: flex; flex-direction: column;
+  gap: 12px;
+  position: sticky; top: 0;
+}
+.builder-summary-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+}
+.builder-summary-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--text3); margin-bottom: 8px;
+}
+.builder-summary-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 0; font-size: 11px; color: var(--text2);
+}
+.builder-summary-row .part-label { color: var(--text3); font-size: 9px; text-transform: uppercase; }
+.builder-summary-row .part-val { font-weight: 600; text-align: right; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.builder-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 10px; margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.builder-total-label {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+  font-size: 13px; text-transform: uppercase;
+}
+.builder-total-price {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  font-size: 26px; color: var(--cyan);
+}
+
+/* Compatibility panel */
+.builder-compat {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+}
+.builder-compat.valid { border-color: rgba(16,185,129,.4); }
+.builder-compat.warning { border-color: rgba(245,158,11,.4); }
+.builder-compat.error { border-color: rgba(225,29,72,.4); }
+.builder-compat-title {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+  margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+}
+.builder-compat-title.valid { color: var(--green); }
+.builder-compat-title.warning { color: var(--yellow); }
+.builder-compat-title.error { color: var(--red); }
+.builder-compat-msg { font-size: 10px; color: var(--text3); line-height: 1.5; }
+.builder-compat-list { list-style: none; margin-top: 4px; }
+.builder-compat-list li { font-size: 10px; color: var(--text2); padding: 2px 0; display: flex; align-items: center; gap: 6px; }
+.builder-compat-list li::before { content: '▸'; color: var(--text3); font-size: 7px; }
+
+/* Builder footer */
+.builder-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 28px;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,.1);
+  flex-shrink: 0;
+}
+.builder-footer-left { display: flex; gap: 8px; }
+.builder-footer-right { display: flex; gap: 8px; }
+
+/* Search hidden */
+.search-hidden { display: none !important; }
+
+/* ─────────────────────────────────────────
+   FOOTER TRUST BAR  (identical to home)
+───────────────────────────────────────── */
+.footer-trust {
+  background: #0a0a14; border-top: 1px solid var(--border);
+  display: flex; justify-content: center;
+}
+.trust-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 32px; border-right: 1px solid var(--border); flex: 1; justify-content: center;
+}
+.trust-item:last-child { border-right: none; }
+.trust-icon { width: 28px; height: 28px; color: var(--purple-neon); flex-shrink: 0; }
+.trust-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.trust-sub   { font-size: 11px; color: var(--text3); }
+
+/* Responsive builder */
+@media (max-width: 900px) {
+  .builder-body { grid-template-columns: 1fr; }
+  .builder-left { border-right: none; border-bottom: 1px solid var(--border); }
+  .builder-right { position: static; }
+  .builder-footer { flex-wrap: wrap; gap: 8px; }
+}
+
+/* Login Required Message */
+.login-required-message {
+  text-align: center;
+}
+.login-required-message p {
+  margin-bottom: 16px; color: var(--text2); font-size: 14px;
+}
+
+/* Flash Messages */
+.flash-messages {
+  margin-bottom: 24px;
+}
+.flash {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 16px; color: var(--text2); font-size: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.1);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ TOP BAR ══════════════ -->
+<div class="topbar">
+  <div class="topbar-social">
+    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+  </div>
+  <div class="topbar-center">Welcome to Q PC Builder</div>
+  <div class="topbar-right">
+    <a href="#">FAQs</a>
+    <a href="#">Contact Us</a>
+  </div>
+</div>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar">
+  <a href="{{ url_for('home') }}" class="logo">
+    <div class="logo-icon">Q</div>
+    <div class="logo-text">PC BUILDER</div>
+  </a>
+  <div class="nav-links">
+    <a href="{{ url_for('home') }}">HOME</a>
+    <a href="{{ url_for('build') }}" class="active">BUILD YOUR OWN</a>
+    <a href="{{ url_for('components') }}">COMPONENTS</a>
+    <a href="#">ACCESSORIES</a>
+    <a href="#">DEALS</a>
+  </div>
+  <div class="nav-right">
+    {% if session.get('user') %}
+    <div class="user-menu">
+      {{ session.get('user') }}
+      <div class="dropdown">
+        <a href="{{ url_for('logout') }}">Logout</a>
+      </div>
+    </div>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="user-icon">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+    {% endif %}
+    <button class="cart-btn">₱0.00</button>
+  </div>
+</nav>
+
+<!-- ══════════════ PAGE BANNER ══════════════ -->
+<div class="build-banner">
+  <div class="build-banner-left">
+    <div class="build-banner-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+        <path d="M2 17l10 5 10-5"/>
+        <path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="build-banner-title">Build Your Own</div>
+      <div class="build-banner-sub">Create custom PC builds · Compare parts · Share your setup</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN CONTENT ══════════════ -->
+<main class="build-content">
+
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+  <div class="flash-messages">
+    {% for message in messages %}
+    <div class="flash">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- ── RECOMMENDED BUILDS ── -->
+  <section class="recommended-section">
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <h2 class="section-label">Top <span>Recommended</span> Builds</h2>
+      </div>
+      <span class="section-badge">★ Best Value</span>
+    </div>
+
+    {% if recommended_builds %}
+    <div class="builds-grid">
+      {% for build in recommended_builds %}
+      <div class="build-card" onclick="viewBuildDetail('{{ build.id }}')">
+        <div class="build-badge badge-bestseller">RECOMMENDED</div>
+        <div class="build-img-wrap">
+          <img src="{{ url_for('static', filename=build.image) }}" alt="{{ build.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+        </div>
+        <div class="build-info">
+          <div class="build-name">{{ build.name }}</div>
+          <div class="build-tagline">{{ build.tagline or 'Recommended Build' }}</div>
+          <ul class="build-specs">
+            <li>{{ build.cpu.name if build.cpu else 'CPU' }}</li>
+            <li>{{ build.gpu.name if build.gpu else 'GPU' }}</li>
+            <li>{{ build.ram.name if build.ram else 'RAM' }}</li>
+            <li>{{ build.case.name if build.case else 'Case' }}</li>
+          </ul>
+          <div class="build-price">₱{{ "{:,}".format(build.total_price | int) if build.total_price else build.get_total_price() if build.get_total_price else '—' }}</div>
+          <button class="btn-view" onclick="event.stopPropagation(); viewBuildDetail('{{ build.id }}')">VIEW BUILD</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="builds-grid">
+      <div class="build-card" onclick="viewBuildDetail('gaming-beast')">
+        <div class="build-badge badge-bestseller">RECOMMENDED</div>
+        <div class="build-img-wrap">
+          <img src="{{ url_for('static', filename='images/builds/starter.png') }}" alt="Starter Build" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+        </div>
+        <div class="build-info">
+          <div class="build-name">STARTER BUILD</div>
+          <div class="build-tagline">Recommended Build</div>
+          <ul class="build-specs">
+            <li>Ryzen 5 5600</li>
+            <li>GTX 1660 Super</li>
+            <li>16GB DDR4 3200MHz</li>
+            <li>Nexus Air Case</li>
+          </ul>
+          <div class="build-price">₱42,300</div>
+          <button class="btn-view" onclick="event.stopPropagation(); viewBuildDetail('gaming-beast')">VIEW BUILD</button>
+        </div>
+      </div>
+      <div class="build-card" onclick="viewBuildDetail('budget-hero')">
+        <div class="build-badge badge-bestseller">RECOMMENDED</div>
+        <div class="build-img-wrap">
+          <img src="{{ url_for('static', filename='images/builds/gamer.png') }}" alt="Gamer Build" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+        </div>
+        <div class="build-info">
+          <div class="build-name">GAMER BUILD</div>
+          <div class="build-tagline">Recommended Build</div>
+          <ul class="build-specs">
+            <li>Ryzen 5 7600</li>
+            <li>RTX 4060</li>
+            <li>16GB DDR5 5600MHz</li>
+            <li>Q300L Case</li>
+          </ul>
+          <div class="build-price">₱79,500</div>
+          <button class="btn-view" onclick="event.stopPropagation(); viewBuildDetail('budget-hero')">VIEW BUILD</button>
+        </div>
+      </div>
+      <div class="build-card" onclick="viewBuildDetail('creators-workhorse')">
+        <div class="build-badge badge-bestseller">RECOMMENDED</div>
+        <div class="build-img-wrap">
+          <img src="{{ url_for('static', filename='images/builds/pro.png') }}" alt="Pro Build" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+        </div>
+        <div class="build-info">
+          <div class="build-name">PRO BUILD</div>
+          <div class="build-tagline">Recommended Build</div>
+          <ul class="build-specs">
+            <li>Intel i5-13400F</li>
+            <li>RTX 4070 SUPER</li>
+            <li>32GB DDR5 5600MHz</li>
+            <li>H510 Case</li>
+          </ul>
+          <div class="build-price">₱145,200</div>
+          <button class="btn-view" onclick="event.stopPropagation(); viewBuildDetail('creators-workhorse')">VIEW BUILD</button>
+        </div>
+      </div>
+      <div class="build-card" onclick="viewBuildDetail('sff-stealth')">
+        <div class="build-badge badge-bestseller">RECOMMENDED</div>
+        <div class="build-img-wrap">
+          <img src="{{ url_for('static', filename='images/builds/elite.png') }}" alt="Elite Build" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+        </div>
+        <div class="build-info">
+          <div class="build-name">ELITE BUILD</div>
+          <div class="build-tagline">Recommended Build</div>
+          <ul class="build-specs">
+            <li>Intel i7-14700K</li>
+            <li>RTX 4080 SUPER</li>
+            <li>32GB DDR5 5600MHz</li>
+            <li>Lancool 216 Case</li>
+          </ul>
+          <div class="build-price">₱219,800</div>
+          <button class="btn-view" onclick="event.stopPropagation(); viewBuildDetail('sff-stealth')">VIEW BUILD</button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ── BUILD LIBRARY ── -->
+  <section class="library-section">
+    <div class="section-header">
+      <div class="section-title-group">
+        <div class="section-icon" style="background:linear-gradient(135deg, rgba(124,58,237,.2), rgba(124,58,237,.05));border-color:rgba(192,132,252,.3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--purple-neon);"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h2 class="section-label">Build <span>Library</span></h2>
+      </div>
+      <div class="library-controls">
+        <button class="btn-new-build" onclick="openBuilder()" title="Create New Custom Build">
+          <span>+</span>
+        </button>
+        <div class="library-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="library-search" type="text" placeholder="Search builds…" oninput="filterBuilds(this.value)">
+        </div>
+        <select class="library-sort" onchange="sortBuilds(this.value)">
+          <option value="recent">Sort: Recent</option>
+          <option value="name-az">Name: A → Z</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="build-grid" id="buildGrid">
+      {% if user_builds %}
+        {% for build in user_builds %}
+        <div class="build-card-library" data-name="{{ build.name | lower }}" data-price="{{ build.total_price or 0 }}" data-id="{{ build.id }}" data-build='{{ user_builds_raw[loop.index0] | tojson | safe }}' onclick="editBuildFromCard(this)" style="cursor:pointer;">
+          {% if build.status == 'complete' %}
+          <span class="build-card-badge badge-complete">Complete</span>
+          {% endif %}
+          <div class="build-card-thumb">
+            <!-- PC SYSTEM UNIT ICON -->
+            <svg width="64" height="64" viewBox="0 0 64 64"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+              <!-- Case body -->
+              <rect x="14" y="8" width="36" height="48" rx="3"/>
+
+              <!-- Glass panel -->
+              <rect x="20" y="14" width="24" height="14" rx="1.5"/>
+
+              <!-- Fan -->
+              <circle cx="32" cy="40" r="5"/>
+              <circle cx="32" cy="40" r="2"/>
+
+              <!-- Vents -->
+              <line x1="22" y1="33" x2="25" y2="33"/>
+              <line x1="22" y1="36" x2="25" y2="36"/>
+
+              <!-- Feet -->
+              <rect x="26" y="52" width="4" height="3" rx="0.5"/>
+              <rect x="34" y="52" width="4" height="3" rx="0.5"/>
+
+            </svg>
+          </div>
+          <div class="build-card-body">
+            <div class="build-card-name">{{ build.name }}</div>
+            <div class="build-card-specs">
+              {% for part in build.parts_summary[:4] %}
+              <span class="build-card-spec">{{ part.name }}</span>
+              {% endfor %}
+            </div>
+            <div class="build-card-price">₱{{ "{:,}".format(build.total_price | int) if build.total_price else '—' }}</div>
+          </div>
+          <div class="build-card-actions">
+            <a href="{{ url_for('duplicate_build_route', build_id=build.id) }}" onclick="return confirm('Duplicate this build?')" class="build-card-action" title="Duplicate">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </a>
+            <form method="post" action="{{ url_for('delete_build_route', build_id=build.id) }}" style="display:inline;" onsubmit="return confirm('Delete this build? This cannot be undone.')">
+              <button type="submit" class="build-card-action danger" title="Delete">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="build-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <h3>No Custom Builds Yet</h3>
+        <p>Start by creating your first custom PC build. Mix and match components to find your perfect setup.</p>
+        {% if session.get('user') %}
+        <button class="btn-primary" onclick="openBuilder()">
+          <span style="font-size:18px;line-height:1;">+</span>
+          Create New Build
+        </button>
+        {% else %}
+        <div class="login-required-message">
+          <p>Please log in to create custom builds.</p>
+          <a href="{{ url_for('login') }}" class="btn-primary">Log In</a>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════ FULL PC BUILDER MODAL ══════════════ -->
+<div class="builder-overlay" id="builderOverlay">
+  <div class="builder-modal">
+    <div class="builder-header">
+      <div class="builder-header-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+        <span id="builderModalTitle">New Custom Build</span>
+      </div>
+      <button class="builder-close" onclick="closeBuilder()">✕</button>
+    </div>
+
+    <form id="builderForm" onsubmit="saveBuilder(event)">
+      <input type="hidden" name="build_id" id="builderBuildId" value="">
+      <div class="builder-body">
+        <div class="builder-left">
+          <div class="builder-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Build Info
+          </div>
+          <div class="builder-select-group">
+            <label class="builder-select-label">Build Name</label>
+            <input class="form-input" type="text" name="build_name" id="builderBuildName" placeholder="e.g., My Gaming Rig 2026" required>
+          </div>
+          <div class="builder-select-group">
+            <label class="builder-select-label">Notes</label>
+            <textarea class="form-input" name="notes" id="builderNotes" rows="2" placeholder="Any specific requirements…" style="resize:vertical;"></textarea>
+          </div>
+
+          {% macro comp_section(id, label, icon_svg, items, data_attrs) %}
+          <div class="builder-section-title">{{ icon_svg | safe }} {{ label }}</div>
+          <div class="builder-select-group">
+            <select class="builder-select" name="{{ id }}_id" id="builder-{{ id }}" onchange="onComponentChange('{{ id }}')">
+              <option value="">— Select {{ label }} —</option>
+              {% if id == 'cooling' %}
+              {% for item in items %}
+              <option value="{{ loop.index0 }}" data-price="0" data-name="{{ item }}" data-image=""
+                {% for attr in data_attrs %}
+                data-{{ attr }}=""
+                {% endfor %}
+              >{{ item }}</option>
+              {% endfor %}
+              {% else %}
+              {% for item in items %}
+              <option value="{{ loop.index0 }}" data-price="{{ item.cheapest_price }}" data-name="{{ item.name }}" data-type="{{ item.cheapest_store }}" data-image="{{ item.image or '' }}"
+                {% for attr in data_attrs %}
+                data-{{ attr }}="{{ item[attr] if item[attr] is defined else '' }}"
+                {% endfor %}
+              >{{ item.name }} - ₱{{ item.cheapest_price }}</option>
+              {% endfor %}
+              {% endif %}
+            </select>
+            {% if id != 'cooling' %}
+            <input type="hidden" name="{{ id }}_store" id="store-{{ id }}" value="">
+            {% endif %}
+            <div class="comp-preview" id="preview-{{ id }}"></div>
+          </div>
+          {% endmacro %}
+
+          {{ comp_section('cpu', 'Processor (CPU)',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="7" width="10" height="10" rx="1"/></svg>',
+            cpus, ['socket','cores','threads','base_clock','boost_clock','tdp','architecture']) }}
+
+          {{ comp_section('gpu', 'Graphics Card (GPU)',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="8" width="20" height="10" rx="2"/><rect x="5" y="10" width="6" height="6" rx="1"/></svg>',
+            gpus, ['vram','vram_type','boost_clock','tdp','bus_interface']) }}
+
+          {{ comp_section('ram', 'Memory (RAM)',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="3" height="16" rx="1"/><rect x="9" y="4" width="3" height="16" rx="1"/><rect x="14" y="4" width="3" height="16" rx="1"/></svg>',
+            rams, ['type','speed','capacity','cas_latency','voltage','modules']) }}
+
+          {{ comp_section('motherboard', 'Motherboard',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/></svg>',
+            motherboards, ['socket','chipset','form_factor','memory_slots','max_memory','pcie_slots']) }}
+
+          {{ comp_section('storage', 'Storage',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="17" cy="12" r="2"/></svg>',
+            storages, ['type','capacity','interface','read_speed','write_speed','form_factor']) }}
+
+          {{ comp_section('psu', 'Power Supply (PSU)',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M13 9l-3 4h3l-3 4"/></svg>',
+            psus, ['wattage','efficiency','modular','form_factor','fan_size','protection']) }}
+
+          {{ comp_section('case', 'Case',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="2" width="12" height="20" rx="2"/></svg>',
+            cases, ['form_factor','supported_mb','max_gpu_length','max_cpu_cooler','drive_bays','fans_included']) }}
+
+          {{ comp_section('cooling', 'Cooling',
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 12 L12 6 M12 12 L16 14 M12 12 L8 14 M12 12 L14 8 M12 12 L10 8"/></svg>',
+            cooling_options, ['type','radiator_size','fan_count','tdp_rating']) }}
+        </div>
+
+        <div class="builder-right">
+          <div class="builder-summary-card">
+            <div class="builder-summary-title">Selected Components</div>
+            <div id="builderSummaryParts">
+              {% for label, sid in [('CPU','cpu'),('GPU','gpu'),('RAM','ram'),('Motherboard','motherboard'),('Storage','storage'),('PSU','psu'),('Case','case'),('Cooling','cooling')] %}
+              <div class="builder-summary-row">
+                <span class="part-label">{{ label }}</span>
+                <span class="part-val" id="summary-{{ sid }}">—</span>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="builder-total">
+              <span class="builder-total-label">Total Price</span>
+              <span class="builder-total-price" id="builderTotalPrice">₱0</span>
+            </div>
+          </div>
+
+          <div class="builder-compat" id="builderCompatPanel">
+            <div class="builder-compat-title" id="builderCompatTitle">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+              <span>Compatibility Check</span>
+            </div>
+            <div class="builder-compat-msg" id="builderCompatMsg">Select components to check compatibility.</div>
+            <ul class="builder-compat-list" id="builderCompatList"></ul>
+            <button id="autoFixBtn" class="btn-outline" onclick="autoFixBuild()" style="display:none;margin-top:8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L13 17.77l-5.18 3.38L9 14.14 4 9.27l5.91-1.01L13 2z"/></svg>
+              Auto-Fix Build
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="builder-footer">
+        <div class="builder-footer-left">
+          <button type="button" class="btn-ship" onclick="shipBuild(event)" title="Ship this build">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Ship Build
+          </button>
+        </div>
+        <div class="builder-footer-right">
+          <button type="button" class="btn-outline" onclick="closeBuilder()">Cancel</button>
+          <button type="submit" class="btn-primary" id="builderSaveBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Build
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════ FOOTER TRUST BAR ══════════════ -->
+<div class="footer-trust">
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div><div class="trust-label">Expert Support</div><div class="trust-sub">We're here to help</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+    <div><div class="trust-label">Quality Parts</div><div class="trust-sub">Top brands only</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    <div><div class="trust-label">Secure Payment</div><div class="trust-sub">100% Safe Checkout</div></div>
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    <div><div class="trust-label">Fast Shipping</div><div class="trust-sub">Nationwide Delivery</div></div>
+  </div>
+</div>
+
+<!-- ══════════════ JAVASCRIPT ══════════════ -->
+<script id="component-data" type="application/json">
+{{ {
+  'cpus': cpus,
+  'gpus': gpus,
+  'rams': rams,
+  'motherboards': motherboards,
+  'storages': storages,
+  'psus': psus,
+  'cases': cases,
+  'cooling_options': cooling_options
+} | tojson }}
+</script>
+<script id="user-builds" type="application/json">
+{{ user_builds | tojson }}
+</script>
+<script>
+const componentData = JSON.parse(document.getElementById('component-data').textContent);
+const cooling_options = componentData.cooling_options || [];
+const userBuilds = JSON.parse(document.getElementById('user-builds').textContent);
+const isLoggedIn = {% if session.get('user') %}true{% else %}false{% endif %};
+const COMPONENT_KEYS = ['cpu','gpu','ram','motherboard','storage','psu','case','cooling'];
+const COMPONENT_SPEC_LABELS = {
+  cpu: ['socket','cores','threads','base_clock','boost_clock','tdp','architecture'],
+  gpu: ['vram','vram_type','boost_clock','tdp','bus_interface'],
+  ram: ['type','speed','capacity','cas_latency','voltage','modules'],
+  motherboard: ['socket','chipset','form_factor','memory_slots','max_memory','pcie_slots'],
+  storage: ['type','capacity','interface','read_speed','write_speed','form_factor'],
+  psu: ['wattage','efficiency','modular','form_factor','fan_size','protection'],
+  case: ['form_factor','supported_mb','max_gpu_length','max_cpu_cooler','drive_bays','fans_included'],
+  cooling: ['type','radiator_size','fan_count','tdp_rating']
+};
+
+/* ── Component Change Handler ── */
+function onComponentChange(key) {
+  const select = document.getElementById('builder-' + key);
+  const preview = document.getElementById('preview-' + key);
+  const summary = document.getElementById('summary-' + key);
+  const selectedOption = select.options[select.selectedIndex];
+  
+  if (selectedOption && selectedOption.value) {
+    const name = selectedOption.getAttribute('data-name');
+    const image = selectedOption.getAttribute('data-image');
+    const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+    const selectedStore = selectedOption.getAttribute('data-type');
+    
+    if (key !== 'cooling') {
+      document.getElementById('store-' + key).value = selectedStore;
+    }
+    
+    summary.textContent = '₱' + price.toLocaleString('en-US') + ' — ' + name;
+    
+    // Build specs array
+    const specKeys = COMPONENT_SPEC_LABELS[key] || [];
+    let specsHTML = '';
+    specKeys.forEach(sk => {
+      const val = selectedOption.getAttribute('data-' + sk);
+      if (val) {
+        specsHTML += `<span class="comp-preview-spec">${sk.replace(/_/g,' ')}: ${val}</span>`;
+      }
+    });
+    
+    // Find full component data for stores
+    const compArray = componentData[cpus_gpus_rams_map[key]] || [];
+    const comp = compArray.find(c => c.name === name);
+    let storesHTML = '';
+    if (comp && comp.stores && comp.stores.length > 0) {
+      storesHTML = '<div class="comp-preview-store-title">Where to Buy</div>';
+      comp.stores.forEach((store, storeIdx) => {
+        const isSelected = store.store === selectedStore;
+        storesHTML += `
+          <div class="comp-preview-store-row ${isSelected ? 'selected' : ''}" onclick="changeStore('${key}', '${store.store}', ${store.price})" style="cursor: pointer;">
+            <span class="comp-preview-store-name">${isSelected ? '✓ ' : ''}${store.store}</span>
+            <span class="comp-preview-store-price">₱${store.price.toLocaleString('en-US')}</span>
+            <a href="${store.url}" target="_blank" rel="noopener" class="comp-preview-store-link" onclick="event.stopPropagation()">Buy →</a>
+          </div>`;
+      });
+    }
+    
+    preview.innerHTML = `
+      <div class="comp-preview-row">
+        <div class="comp-preview-img">
+          <img src="${image || 'https://via.placeholder.com/150x150?text=' + key.toUpperCase()}" alt="${name}" onerror="this.src='https://via.placeholder.com/150x150?text=${key.toUpperCase()}'">
+        </div>
+        <div class="comp-preview-details">
+          <div class="comp-preview-name">${name}</div>
+          <div class="comp-preview-specs">${specsHTML}</div>
+          ${storesHTML}
+        </div>
+      </div>`;
+    preview.classList.add('active');
+  } else {
+    summary.textContent = '—';
+    preview.innerHTML = '';
+    preview.classList.remove('active');
+  }
+  
+  updateTotalPrice();
+  checkCompatibility();
+}
+
+// Map component keys to componentData keys
+const cpus_gpus_rams_map = {
+  cpu: 'cpus', gpu: 'gpus', ram: 'rams', motherboard: 'motherboards',
+  storage: 'storages', psu: 'psus', case: 'cases', cooling: 'cooling'
+};
+
+/* ── Change Store for Selected Component ── */
+function changeStore(key, storeName, price) {
+  const select = document.getElementById('builder-' + key);
+  const selectedOption = select.options[select.selectedIndex];
+  if (selectedOption) {
+    selectedOption.setAttribute('data-price', price);
+    selectedOption.setAttribute('data-type', storeName);
+    document.getElementById('store-' + key).value = storeName;
+    select.dispatchEvent(new Event('change'));
+  }
+}
+
+/* ── Update Total Price ── */
+function updateTotalPrice() {
+  let total = 0;
+  COMPONENT_KEYS.forEach(key => {
+    const select = document.getElementById('builder-' + key);
+    const opt = select.options[select.selectedIndex];
+    if (opt && opt.value) {
+      total += parseFloat(opt.getAttribute('data-price')) || 0;
+    }
+  });
+  document.getElementById('builderTotalPrice').textContent = '₱' + total.toLocaleString('en-US');
+}
+
+/* ── Update Summary + Compatibility ── */
+function updateBuilderSummary() {
+  const selects = [
+    { id: 'builderCpu', summaryId: 'summaryCpu', label: 'CPU' },
+    { id: 'builderGpu', summaryId: 'summaryGpu', label: 'GPU' },
+    { id: 'builderRam', summaryId: 'summaryRam', label: 'RAM' },
+    { id: 'builderMotherboard', summaryId: 'summaryMb', label: 'MB' },
+    { id: 'builderStorage', summaryId: 'summaryStorage', label: 'Storage' },
+    { id: 'builderPsu', summaryId: 'summaryPsu', label: 'PSU' },
+    { id: 'builderCase', summaryId: 'summaryCase', label: 'Case' },
+    { id: 'builderCooling', summaryId: 'summaryCooling', label: 'Cooling' },
+  ];
+  
+  const componentMap = {
+    builderCpu: 'cpus',
+    builderGpu: 'gpus',
+    builderRam: 'rams',
+    builderMotherboard: 'motherboards',
+    builderStorage: 'storages',
+    builderPsu: 'psus',
+    builderCase: 'cases',
+    builderCooling: 'cooling_options'
+  };
+  
+  let totalPrice = 0;
+  
+  selects.forEach(s => {
+    const select = document.getElementById(s.id);
+    const summary = document.getElementById(s.summaryId);
+    const selectedOption = select.options[select.selectedIndex];
+    
+    if (selectedOption && selectedOption.value) {
+      const name = selectedOption.getAttribute('data-name') || selectedOption.textContent;
+      const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+      summary.textContent = name;
+      totalPrice += price;
+      
+      // Add tooltip for components (skip cooling)
+      if (s.id !== 'builderCooling') {
+        const compArray = componentData[componentMap[s.id]];
+        if (compArray && Array.isArray(compArray) && typeof compArray[0] === 'object') {
+          const comp = compArray.find(c => c.name === name);
+          if (comp) {
+            let specs = '';
+            if (s.label === 'CPU') {
+              specs = `<p><strong>Socket:</strong> ${comp.socket}</p><p><strong>Cores:</strong> ${comp.cores}</p>`;
+            } else if (s.label === 'GPU') {
+              specs = `<p><strong>VRAM:</strong> ${comp.vram}</p>`;
+            } else if (s.label === 'RAM') {
+              specs = `<p><strong>Type:</strong> ${comp.ddr}</p><p><strong>Capacity:</strong> ${comp.size}</p>`;
+            } else if (s.label === 'MB') {
+              specs = `<p><strong>Socket:</strong> ${comp.socket}</p><p><strong>Form Factor:</strong> ${comp.form_factor}</p>`;
+            } else if (s.label === 'Storage') {
+              specs = `<p><strong>Type:</strong> ${comp.type}</p><p><strong>Capacity:</strong> ${comp.capacity}</p>`;
+            } else if (s.label === 'PSU') {
+              specs = `<p><strong>Wattage:</strong> ${comp.wattage}</p>`;
+            } else if (s.label === 'Case') {
+              specs = `<p><strong>Form Factor:</strong> ${comp.form_factor_support ? comp.form_factor_support.join(', ') : 'N/A'}</p>`;
+            }
+            
+            let buyLinks = comp.stores.map(store => `<a href="${store.url}" class="btn-buy-link" target="_blank">${store.store} - ₱${store.price}</a>`).join('');
+            
+            let tooltip = `<div class="component-tooltip">
+              <img src="${comp.image || 'https://via.placeholder.com/150x150?text=' + s.label}" alt="${comp.name}" onerror="this.src='https://via.placeholder.com/150x150?text=${s.label}'">
+              <div class="component-specs">${specs}</div>
+              <div class="buy-links">${buyLinks}</div>
+            </div>`;
+            
+            const row = summary.closest('.builder-summary-row');
+            const existing = row.querySelector('.component-tooltip');
+            if (existing) existing.remove();
+            row.insertAdjacentHTML('beforeend', tooltip);
+          }
+        }
+      }
+    } else {
+      summary.textContent = '—';
+      // Remove tooltip if exists
+      const row = summary.closest('.builder-summary-row');
+      const existing = row.querySelector('.component-tooltip');
+      if (existing) existing.remove();
+    }
+  });
+  
+  // Format total
+  document.getElementById('builderTotalPrice').textContent = '₱' + totalPrice.toLocaleString('en-US');
+  
+  // Check compatibility
+  checkCompatibility();
+}
+
+/* ── Compatibility Check ── */
+function checkCompatibility() {
+  const cpuSelect = document.getElementById('builder-cpu');
+  const mbSelect = document.getElementById('builder-motherboard');
+  const psuSelect = document.getElementById('builder-psu');
+  const gpuSelect = document.getElementById('builder-gpu');
+  const coolingSelect = document.getElementById('builder-cooling');
+  const caseSelect = document.getElementById('builder-case');
+  
+  const cpuOpt = cpuSelect.options[cpuSelect.selectedIndex];
+  const mbOpt = mbSelect.options[mbSelect.selectedIndex];
+  const psuOpt = psuSelect.options[psuSelect.selectedIndex];
+  const gpuOpt = gpuSelect.options[gpuSelect.selectedIndex];
+  const coolingOpt = coolingSelect.options[coolingSelect.selectedIndex];
+  const caseOpt = caseSelect.options[caseSelect.selectedIndex];
+  
+  const cpuSocket = cpuOpt?.getAttribute('data-socket');
+  const mbSocket = mbOpt?.getAttribute('data-socket');
+  const psuWattage = parseFloat(psuOpt?.getAttribute('data-wattage')) || 0;
+  const gpuName = gpuOpt?.getAttribute('data-name') || '';
+  const coolingName = coolingOpt?.getAttribute('data-name') || '';
+  const mbFormFactor = mbOpt?.getAttribute('data-form_factor') || '';
+  const caseFormFactor = caseOpt?.getAttribute('data-supported_mb') || '';
+  const cpuName = cpuOpt?.getAttribute('data-name') || '';
+  
+  const compatPanel = document.getElementById('builderCompatPanel');
+  const compatTitle = document.getElementById('builderCompatTitle');
+  const compatMsg = document.getElementById('builderCompatMsg');
+  const compatList = document.getElementById('builderCompatList');
+  
+  const warnings = [];
+  const errors = [];
+  
+  if (cpuOpt?.value && mbOpt?.value) {
+    if (cpuSocket && mbSocket && cpuSocket !== mbSocket) {
+      errors.push(`CPU socket (${cpuSocket}) ≠ Motherboard socket (${mbSocket})`);
+    } else if (cpuSocket && mbSocket) {
+      warnings.push(`Socket match: ${cpuSocket} ✓`);
+    }
+  }
+  
+  if (cpuOpt?.value && coolingOpt?.value) {
+    if (cpuName.includes('i7-14700K') && coolingName.includes('Stock')) {
+      errors.push('High-end CPU requires better cooling (AIO recommended)');
+    } else if (cpuName.includes('Ryzen 5 7600') && coolingName.includes('Stock')) {
+      warnings.push('Stock cooler is okay, but better cooling is recommended');
+    }
+  }
+  
+  if (mbOpt?.value && caseOpt?.value) {
+    if (mbFormFactor && caseFormFactor && !caseFormFactor.includes(mbFormFactor)) {
+      errors.push(`Motherboard (${mbFormFactor}) may not fit in case (${caseFormFactor})`);
+    }
+  }
+  
+  if (psuOpt?.value && gpuOpt?.value) {
+    let estimatedDraw = 350;
+    if (gpuName.includes('4080')) estimatedDraw = 650;
+    else if (gpuName.includes('4070')) estimatedDraw = 550;
+    else if (gpuName.includes('4060')) estimatedDraw = 400;
+    if (psuWattage < estimatedDraw) {
+      errors.push(`PSU (${psuWattage}W) may be insufficient for GPU (~${estimatedDraw}W)`);
+    }
+  }
+  
+  compatList.innerHTML = '';
+  
+  if (errors.length > 0) {
+    compatPanel.className = 'builder-compat error';
+    compatTitle.className = 'builder-compat-title error';
+    compatTitle.querySelector('span').textContent = '⚠ Issues Found';
+    compatMsg.textContent = 'Please resolve:';
+    errors.forEach(e => { const li = document.createElement('li'); li.textContent = '⚠ ' + e; li.style.color = 'var(--red)'; compatList.appendChild(li); });
+    warnings.forEach(w => { const li = document.createElement('li'); li.textContent = '✓ ' + w; li.style.color = 'var(--green)'; compatList.appendChild(li); });
+  } else if (warnings.length > 0 || cpuOpt?.value) {
+    compatPanel.className = 'builder-compat valid';
+    compatTitle.className = 'builder-compat-title valid';
+    compatTitle.querySelector('span').textContent = '✓ Compatible';
+    compatMsg.textContent = 'Selected components appear compatible.';
+    warnings.forEach(w => { const li = document.createElement('li'); li.textContent = '✓ ' + w; li.style.color = 'var(--green)'; compatList.appendChild(li); });
+  } else {
+    compatPanel.className = 'builder-compat';
+    compatTitle.className = 'builder-compat-title';
+    compatTitle.querySelector('span').textContent = 'Compatibility Check';
+    compatMsg.textContent = 'Select components to check compatibility.';
+  }
+  
+  // Show/hide auto-fix button
+  document.getElementById('autoFixBtn').style.display = errors.length > 0 ? 'inline-flex' : 'none';
+}
+
+/* ── Auto-Fix Build ── */
+function autoFixBuild() {
+  const cpuSelect = document.getElementById('builder-cpu');
+  const mbSelect = document.getElementById('builder-motherboard');
+  const caseSelect = document.getElementById('builder-case');
+  const coolingSelect = document.getElementById('builder-cooling');
+  
+  const cpuOpt = cpuSelect.options[cpuSelect.selectedIndex];
+  const mbOpt = mbSelect.options[mbSelect.selectedIndex];
+  const caseOpt = caseSelect.options[caseSelect.selectedIndex];
+  const coolingOpt = coolingSelect.options[coolingSelect.selectedIndex];
+  
+  const cpuSocket = cpuOpt?.getAttribute('data-socket');
+  const mbSocket = mbOpt?.getAttribute('data-socket');
+  const mbFormFactor = mbOpt?.getAttribute('data-form_factor');
+  const caseFormFactor = caseOpt?.getAttribute('data-supported_mb');
+  const cpuName = cpuOpt?.getAttribute('data-name');
+  const coolingName = coolingOpt?.getAttribute('data-name');
+  
+  let fixes = [];
+  
+  // Fix CPU ↔ Motherboard socket mismatch
+  if (cpuOpt?.value && mbOpt?.value && cpuSocket && mbSocket && cpuSocket !== mbSocket) {
+    // Find compatible motherboard
+    const mbArray = componentData.motherboards;
+    for (let i = 0; i < mbArray.length; i++) {
+      if (mbArray[i].socket === cpuSocket) {
+        mbSelect.value = i;
+        mbSelect.dispatchEvent(new Event('change'));
+        fixes.push(`Changed motherboard to ${mbArray[i].name} (compatible socket)`);
+        break;
+      }
+    }
+  }
+  
+  // Fix Motherboard ↔ Case form factor
+  if (mbOpt?.value && caseOpt?.value && mbFormFactor && caseFormFactor && !caseFormFactor.includes(mbFormFactor)) {
+    // Find compatible case
+    const caseArray = componentData.cases;
+    for (let i = 0; i < caseArray.length; i++) {
+      if (caseArray[i].form_factor_support && caseArray[i].form_factor_support.includes(mbFormFactor)) {
+        caseSelect.value = i;
+        caseSelect.dispatchEvent(new Event('change'));
+        fixes.push(`Changed case to ${caseArray[i].name} (fits motherboard)`);
+        break;
+      }
+    }
+  }
+  
+  // Fix Cooling for high-end CPU
+  if (cpuOpt?.value && coolingOpt?.value && cpuName && coolingName) {
+    if (cpuName.includes('i7-14700K') && coolingName.includes('Stock')) {
+      // Suggest AIO
+      const coolingIndex = cooling_options.findIndex(c => c.includes('AIO'));
+      if (coolingIndex >= 0) {
+        coolingSelect.value = coolingIndex;
+        coolingSelect.dispatchEvent(new Event('change'));
+        fixes.push(`Upgraded cooling to ${cooling_options[coolingIndex]} (recommended for high-end CPU)`);
+      }
+    }
+  }
+  
+  if (fixes.length > 0) {
+    alert('Applied fixes:\n' + fixes.join('\n'));
+    checkCompatibility(); // Re-check after fixes
+  } else {
+    alert('No automatic fixes available. Please adjust components manually.');
+  }
+}
+
+/* ── View/Edit Build ── */
+function editBuildFromCard(card) {
+  const build = JSON.parse(card.getAttribute('data-build'));
+  openBuilder(build);
+}
+
+function viewBuildDetail(buildId) {
+  const build = userBuilds.find(b => b.id === buildId);
+  if (build) {
+    openBuilder(build);
+  }
+}
+
+/* ── Open / Close Builder ── */
+function openBuilder(buildData) {
+  let buildName = '';
+  let buildNotes = '';
+  let buildId = '';
+  let components = {};
+  
+  // Check if buildData is a build object (editing) or just name/notes strings (creating)
+  if (buildData && typeof buildData === 'object' && buildData.id) {
+    // Editing existing build
+    buildName = buildData.name || '';
+    buildNotes = buildData.notes || '';
+    buildId = buildData.id || '';
+    components = buildData.components || {};
+  } else if (typeof buildData === 'string') {
+    // Old format: openBuilder(name, notes, id)
+    buildName = buildData;
+    buildNotes = arguments[1] || '';
+    buildId = arguments[2] || '';
+  }
+  
+  document.getElementById('builderBuildName').value = buildName;
+  document.getElementById('builderNotes').value = buildNotes;
+  document.getElementById('builderBuildId').value = buildId;
+  document.getElementById('builderModalTitle').textContent = buildId ? 'Edit Build' : 'New Custom Build';
+  document.getElementById('builderSaveBtn').innerHTML = buildId
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Update Build'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Save Build';
+  
+  document.getElementById('builderOverlay').classList.add('active');
+  
+  // If editing, populate component selects
+  if (buildId && components) {
+    // Populate each component select with saved selection
+    const componentMap = {
+      cpu: 'cpus',
+      gpu: 'gpus',
+      ram: 'rams',
+      motherboard: 'motherboards',
+      storage: 'storages',
+      psu: 'psus',
+      case: 'cases',
+      cooling: 'cooling_options'
+    };
+    
+    for (const [key, dataKey] of Object.entries(componentMap)) {
+      const compData = components[key];
+      if (compData) {
+        const select = document.getElementById('builder-' + key);
+        if (select) {
+          let selectedValue = '';
+          
+          if (key === 'cooling') {
+            // cooling_options is an array of strings, find by name
+            const coolingIndex = cooling_options.findIndex(c => c === compData);
+            selectedValue = coolingIndex >= 0 ? coolingIndex.toString() : '';
+          } else {
+            // Find index in component array
+            const compArray = componentData[dataKey] || [];
+            const compName = typeof compData === 'string' ? compData : compData.name;
+            const priceType = compData.selected_price_type || 'cheapest';
+            const index = compArray.findIndex(c => c.name === compName);
+            selectedValue = index >= 0 ? index.toString() : '';
+          }
+          
+          if (selectedValue) {
+            select.value = selectedValue;
+            // For non-cooling, update data attributes to saved values
+            if (key !== 'cooling' && compData.stores) {
+              const selectedOption = select.options[select.selectedIndex];
+              if (selectedOption) {
+                const savedStore = compData.stores.find(s => s.store === compData.selected_price_type);
+                if (savedStore) {
+                  selectedOption.setAttribute('data-price', savedStore.price);
+                  selectedOption.setAttribute('data-type', compData.selected_price_type);
+                }
+              }
+            }
+            if (key !== 'cooling') {
+              document.getElementById('store-' + key).value = compData.selected_price_type;
+            }
+            // Trigger change event to update preview
+            select.dispatchEvent(new Event('change'));
+          }
+        }
+      }
+    }
+  }
+  
+  document.getElementById('builderBuildName').focus();
+  updateBuilderSummary();
+}
+
+function closeBuilder() {
+  document.getElementById('builderOverlay').classList.remove('active');
+  document.getElementById('builderForm').reset();
+  document.getElementById('builderBuildId').value = '';
+  document.querySelectorAll('.comp-preview').forEach(p => p.classList.remove('active'));
+  COMPONENT_KEYS.forEach(k => { document.getElementById('summary-' + k).textContent = '—'; });
+  document.getElementById('builderTotalPrice').textContent = '₱0';
+}
+
+document.getElementById('builderOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeBuilder();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('builderOverlay').classList.contains('active')) {
+    closeBuilder();
+  }
+});
+
+/* ── Ship Build (placeholder) ── */
+function shipBuild(e) {
+  e.preventDefault();
+  alert('🚀 Shipping functionality coming soon! Your build will be assembled and delivered to your doorstep.');
+}
+
+/* ── Save Builder ── */
+function saveBuilder(e) {
+  e.preventDefault();
+  const form = document.getElementById('builderForm');
+  const formData = new FormData(form);
+  const buildId = formData.get('build_id');
+  const url = buildId ? `/build/${buildId}/update` : '/build/save';
+  
+  fetch(url, { method: 'POST', body: formData, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) { closeBuilder(); window.location.reload(); }
+      else { alert('Error: ' + (data.message || 'Failed to save build.')); }
+    })
+    .catch(() => { form.action = url; form.submit(); });
+}
+
+/* ── Library Filter + Sort ── */
+function filterBuilds(query) {
+  const q = query.toLowerCase().trim();
+  document.querySelectorAll('#buildGrid .build-card-library').forEach(card => {
+    card.classList.toggle('search-hidden', q && !(card.dataset.name || '').includes(q));
+  });
+}
+function sortBuilds(value) {
+  const grid = document.getElementById('buildGrid');
+  const cards = Array.from(grid.querySelectorAll('.build-card-library'));
+  cards.sort((a, b) => {
+    if (value === 'name-az') return (a.dataset.name || '').localeCompare(b.dataset.name || '');
+    if (value === 'price-asc') return (parseFloat(a.dataset.price) || 0) - (parseFloat(b.dataset.price) || 0);
+    if (value === 'price-desc') return (parseFloat(b.dataset.price) || 0) - (parseFloat(a.dataset.price) || 0);
+    return 0;
+  });
+  cards.forEach(c => grid.appendChild(c));
+}
+
+// Add event listeners for builder selects
+document.querySelectorAll('#builderOverlay select').forEach(select => {
+  select.addEventListener('change', updateBuilderSummary);
+});
+
+// Random CPU icon colors
+document.querySelectorAll('.cpu-icon').forEach(icon => {
+  const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dda0dd', '#98d8c8', '#f7dc6f', '#bb8fce', '#85c1e9'];
+  icon.style.color = colors[Math.floor(Math.random() * colors.length)];
+});
+
+// Auto-open builder for new build
+if ({{ new_build|tojson }}) {
+  openBuilder();
+}
+
+// Advanced Smooth Scroll
+const scrollConfig = {
+  stepSize: 150,        // px
+  animationTime: 400,   // ms
+  accelerationMax: 3,   // x multiplier
+  accelerationDelta: 50 // ms between events
+};
+
+let lastScrollTime = 0;
+let scrollAnimationId = null;
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function smoothScroll(delta) {
+  const now = Date.now();
+  const timeSinceLastScroll = now - lastScrollTime;
+  let acceleration = 1;
+
+  if (timeSinceLastScroll < scrollConfig.accelerationDelta) {
+    acceleration = Math.min(
+      scrollConfig.accelerationMax,
+      1 + (scrollConfig.accelerationMax - 1) * (1 - timeSinceLastScroll / scrollConfig.accelerationDelta)
+    );
+  }
+
+  const stepSize = scrollConfig.stepSize * Math.sign(delta) * acceleration;
+  const animationDuration = scrollConfig.animationTime;
+  const startTime = now;
+  const startScroll = document.scrollingElement ? document.scrollingElement.scrollTop : window.scrollY;
+
+  function animate() {
+    const elapsed = Date.now() - startTime;
+    const progress = Math.min(elapsed / animationDuration, 1);
+    const easeProgress = easeOutCubic(progress);
+    const newScroll = startScroll + stepSize * easeProgress;
+
+    window.scrollTo(0, newScroll);
+
+    if (progress < 1) {
+      scrollAnimationId = requestAnimationFrame(animate);
+    }
+  }
+
+  if (scrollAnimationId) {
+    cancelAnimationFrame(scrollAnimationId);
+  }
+
+  scrollAnimationId = requestAnimationFrame(animate);
+  lastScrollTime = now;
+}
+
+document.addEventListener('wheel', function(e) {
+  if (Math.abs(e.deltaY) > 10) {
+    e.preventDefault();
+    smoothScroll(e.deltaY);
+  }
+}, { passive: false });
+</script>
+
+</body>
+</html>
